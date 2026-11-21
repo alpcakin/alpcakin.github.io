@@ -2,88 +2,83 @@
 @import "./typography.css";
 
 /*
- * Terminal design system — tokens.
+ * Design system — tokens.
  *
- * Every component reads these custom properties; change the look here, not in
- * components. The palette is a phosphor-green-on-black terminal: one accent,
- * three text tones, three surface tones and two line weights.
+ * The site is one card centred on a dark ground; the ground is the animated
+ * hex lattice drawn by scripts/hive.ts. Every component reads these custom
+ * properties — change the look here, not in components.
  */
 :root {
   color-scheme: dark;
 
   /* Surfaces */
-  --background: #0a0e0b; /* terminal ground */
-  --surface: #0d130f; /* raised boxes inside a pane */
-  --surface-sunken: #070a08; /* media wells, code */
-  --muted: #121a14; /* status bar, inline code */
-  --hover: #15201a; /* row hover */
+  --ground: #090b0f; /* page behind the card (the lattice is drawn on it) */
+  --card: #111214;
+  --well: #18191c; /* media wells, code blocks */
 
-  /* Lines */
-  --border: #26352a;
-  --border-strong: #3a4d3f;
+  /* Text — all three pass 4.5:1 on --card and --well */
+  --text: #ededef;
+  --muted: #a1a3a9;
+  --faint: #83868d;
 
-  /* Text */
-  --foreground: #d2e3d5;
-  --foreground-strong: #ecf6ee; /* bold text in prose */
-  --soft-foreground: #b9ccbc; /* tags, secondary copy */
-  --muted-foreground: #7f9684; /* meta, prompts — 6:1 on --background */
+  /* Lines and fills */
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.28);
+  --chip: rgb(255 255 255 / 0.05);
+  --chip-line: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.04);
+  --hover-strong: rgb(255 255 255 / 0.09);
 
-  /* Signal */
-  --accent: #7ee787;
-  --accent-foreground: #0a0e0b; /* text set on --accent */
-  --danger: #ff9b8f; /* shell errors */
+  /* Signal: the lattice's glow colour, used sparingly (focus, selection) */
+  --accent: #78c6ff;
+  --live: #30d158;
 
-  /* Type: everything is mono; long-form prose reads --font-prose so it can be
-     switched to a proportional face in one place if ever wanted. */
-  --font-prose: var(--font-mono);
+  /* Shape */
+  --card-max: 720px;
+  --card-radius: 18px;
+  --well-radius: 12px;
+  --pad: 48px; /* horizontal padding inside the card */
 
-  /* Layout */
-  --shell-max: 1600px;
-  --gutter: clamp(8px, 1.6vw, 24px);
-  --gap: 22px;
-  --pane-pad-x: clamp(16px, 2vw, 28px);
-  --bar-height: 44px;
+  /* `--font-sans` and `--font-mono` come from Astro's <Font> (astro.config.ts). */
+  --font-prose: var(--font-sans);
 }
 
-/* `--font-mono` itself is defined by Astro's <Font> component (unlayered, so
-   it overrides Tailwind's default in the theme layer). */
+@media (max-width: 640px) {
+  :root {
+    --pad: 22px;
+  }
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--ground);
+  --color-foreground: var(--text);
   --color-accent: var(--accent);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
-  }
-
   html {
+    background: var(--ground);
     overflow-y: scroll;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   }
 
   body {
-    display: flex;
-    flex-direction: column;
+    margin: 0;
     min-height: 100svh;
-    background: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-mono);
-    font-size: 15px;
-    line-height: 1.65;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: var(--foreground);
-    color: var(--background);
+    background: rgb(120 198 255 / 0.3);
+    color: var(--text);
   }
 
   a {
@@ -92,17 +87,17 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
+    border-radius: 6px;
   }
 
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 
   :target {
-    scroll-margin-block: calc(var(--bar-height) + 24px);
+    scroll-margin-top: 24px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -112,272 +107,240 @@
   }
 }
 
-/* ─── Shell: the page body between the tmux bar and the status line ─── */
-.shell {
-  width: 100%;
-  max-width: var(--shell-max);
-  margin-inline: auto;
-  padding: calc(var(--gap) + 4px) var(--gutter) var(--gap);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--gap) + 4px);
-  flex: 1 0 auto;
+/* ─── Page shell: the lattice canvas, then the card on top ─── */
+
+.skip-link {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--card);
+  font-size: 14px;
+  transform: translateY(-200%);
 }
 
-/* A row of panes that wraps on narrow screens. Children set their own flex. */
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--gap) + 4px) var(--gap);
-  align-items: stretch;
+.skip-link:focus-visible {
+  transform: none;
 }
 
-/* Flex sizing for row children (global so they work on component roots). */
-.fill {
-  flex: 999 1 640px;
-  min-width: 0;
+.page {
+  position: relative;
+  z-index: 1;
+  padding: 88px 16px 120px;
 }
 
-.side {
-  flex: 1 1 360px;
-  min-width: 0;
+@media (max-width: 640px) {
+  .page {
+    padding: 56px 12px 72px;
+  }
 }
 
-/* ─── Listing pages (archive, tag pages, tag index): one pane, one column ─── */
-.list-shell {
-  max-width: 980px;
+.card-host {
+  position: relative;
+  max-width: var(--card-max);
+  margin: 0 auto;
 }
 
-.list-head {
-  margin-bottom: 20px;
+.card {
+  position: relative;
+  background: var(--card);
+  border-radius: var(--card-radius);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 40px 120px rgb(0 0 0 / 0.55);
 }
 
-.list-title {
-  margin: 0;
-  font-size: clamp(32px, 4vw, 48px);
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+/* Rim light: a 1px border that brightens where the cursor is (hive.ts sets
+   --cx/--cy/--rim-on). */
+.card-rim {
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  border-radius: calc(var(--card-radius) + 1px);
+  pointer-events: none;
+  opacity: var(--rim-on, 0);
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    340px circle at var(--cx, -999px) var(--cy, -999px),
+    rgb(140 215 255 / 0.32),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Content swap between pages: the card stays, what's inside fades up. */
+@keyframes card-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ─── Sections inside the card ─── */
+
+.section {
+  padding: 40px var(--pad) 44px;
+  border-top: 1px solid var(--line);
+}
+
+.section-label {
+  margin: 0 0 24px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--faint);
+}
+
+/* Title block of a listing page (Writing, tags, 404). */
+.page-head {
+  padding: 36px var(--pad) 20px;
+}
+
+.page-title {
+  margin: 28px 0 0;
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-.list-intro {
-  margin: 12px 0 0;
-  max-width: 62ch;
-  color: var(--soft-foreground);
+.page-intro {
+  margin: 10px 0 0;
+  max-width: 60ch;
+  font-size: 16.5px;
+  color: var(--muted);
+}
+
+/* ─── Text tones ─── */
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* ─── Links ─── */
+
+/* Quiet underlined link (project links, footers). */
+.lnk {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.lnk:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+/* "← Writing" style link at the top of inner pages. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-left: -8px;
+  padding: 0 12px 0 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.back-link:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* ─── Pills (buttons and button-like links) ─── */
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--chip-line);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pill:hover {
+  background: var(--hover-strong);
+  border-color: var(--line-strong);
+}
+
+.pill--solid {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--card);
+}
+
+.pill--solid:hover {
+  border-color: transparent;
+  background: #fff;
+}
+
+.pill svg {
+  flex: none;
+}
+
+/* ─── Listing pages (Writing, tags) ─── */
+
+.list-body {
+  padding: 8px calc(var(--pad) - 12px) 40px;
 }
 
 .list-more {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin: 24px 0 0;
+  margin: 20px 12px 0;
   font-size: 14px;
-}
-
-/* ─── Text tones ─── */
-.dim {
-  color: var(--muted-foreground);
-}
-
-.soft {
-  color: var(--soft-foreground);
-}
-
-.accent {
-  color: var(--accent);
-}
-
-/* ─── Links: inverse video on hover, like a selected terminal cell ─── */
-.lk {
-  color: var(--foreground);
-  text-decoration: none;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.lk:hover {
-  background: var(--foreground);
-  color: var(--background);
-}
-
-.lk--ul {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--border-strong);
-}
-
-.lk--ul:hover {
-  text-decoration-color: transparent;
-}
-
-/* ─── Buttons (links styled as keys) ─── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  padding: 0 16px;
-  box-sizing: border-box;
-  border: 1px solid var(--border-strong);
-  color: var(--foreground);
-  background: transparent;
-  font: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease,
-    border-color 0.12s ease;
-}
-
-.btn:hover {
-  background: var(--foreground);
-  border-color: var(--foreground);
-  color: var(--background);
-}
-
-.btn--solid {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-foreground);
-  font-weight: 700;
-}
-
-.btn--solid:hover {
-  background: var(--foreground);
-  border-color: var(--foreground);
-}
-
-/* ─── Blinking block cursor ─── */
-.cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 0.95em;
-  margin-left: 0.06em;
-  vertical-align: -0.1em;
-  background: var(--accent);
-  animation: cursor-blink 1.1s steps(1) infinite;
-}
-
-@keyframes cursor-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor {
-    animation: none;
-  }
-}
-
-/* ─── Optional CRT scanlines (toggled from the status line, off by default) ─── */
-html[data-crt] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 2px,
-    rgb(0 0 0 / 0.22) 3px
-  );
-}
-
-html[data-crt] body {
-  text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-
-/* ─── Boot sequence (scripts/boot.ts) ─── */
-
-/* Parts that are about to be typed out stay hidden (but keep their space). */
-html[data-booting] [data-boot-root] [data-boot]:not([data-boot-live]),
-[data-boot-hide] {
-  visibility: hidden;
-}
-
-/* A pane waiting for its turn is empty except for a cursor. */
-html[data-booting] .pane[data-boot-root]:not([data-boot-on])::after {
-  content: "";
-  position: absolute;
-  top: 36px;
-  left: var(--pane-pad-x);
-  width: 0.55em;
-  height: 1em;
-  background: var(--accent);
-  animation: cursor-blink 1.1s steps(1) infinite;
-}
-
-/* The breadcrumb's own cursor waits for its command to be typed. */
-html[data-booting] .shellpath .cursor {
-  visibility: hidden;
-}
-
-/* Block caret over the next character; the rest is laid out but invisible. */
-.boot-caret {
-  background: var(--accent);
-  color: transparent;
-}
-
-.boot-ghost {
-  color: transparent;
-}
-
-/* Glows (CRT mode, the intro caption) would otherwise outline hidden text. */
-.boot-caret,
-.boot-ghost {
-  text-shadow: none;
-}
-
-.boot-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* CRT power-on: a dot, a bright line, then the picture. */
-[data-boot-tv] {
-  position: relative;
-  animation: boot-tv 0.7s ease-out;
-}
-
-[data-boot-tv]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--accent);
-  animation: boot-tv-glow 0.7s ease-out forwards;
-}
-
-@keyframes boot-tv {
-  0% {
-    transform: scale(0.02, 0.006);
-  }
-  30% {
-    transform: scale(1, 0.006);
-  }
-  65%,
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes boot-tv-glow {
-  0%,
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
 }

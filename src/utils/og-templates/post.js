@@ -1,59 +1,54 @@
 import satori from "satori";
 import { SITE } from "@/config";
-import { getPath } from "@/utils/getPath";
-import { isoDate, readingMinutes } from "@/utils/postMeta";
+import { longDate, readingMinutes } from "@/utils/postMeta";
 import loadGoogleFonts from "../loadGoogleFont";
-import { OG, frameText, terminalFrame } from "./frame";
+import { OG, cardFrame, el } from "./frame";
 
 export default async post => {
-  const slug = getPath(post.id, post.filePath, false).split("/").pop();
-  const file = `${slug}.md`;
-  const meta = `${post.data.author} · ${isoDate(post.data.pubDatetime, post.data.timezone)}`;
-  const frame = {
-    cwd: "~/posts",
-    prompt: `cat ${file}`,
-    paneTitle: file,
-    mode: "READ",
-    path: `~/posts/${slug}`,
-    right: `${readingMinutes(post)} min read`,
-  };
+  const hostname = new URL(SITE.website).hostname.replace(/^www\./, "");
+  const kicker = `Writing · ${hostname}`;
+  const meta = `${post.data.author} · ${longDate(post.data.pubDatetime, post.data.timezone)} · ${readingMinutes(post)} min read`;
 
   return satori(
-    terminalFrame({
-      ...frame,
-      body: [
+    cardFrame([
+      el("div", { fontSize: 22, color: OG.faint }, kicker),
+      el(
+        "div",
         {
-          type: "div",
-          props: {
-            style: {
-              display: "-webkit-box",
-              overflow: "hidden",
-              lineClamp: 3,
-              boxOrient: "vertical",
-              fontSize: 64,
-              fontWeight: 700,
-              lineHeight: 1.15,
-              letterSpacing: "-2px",
-              color: OG.strong,
-            },
-            children: post.data.title,
-          },
+          display: "-webkit-box",
+          overflow: "hidden",
+          lineClamp: 3,
+          boxOrient: "vertical",
+          marginTop: 22,
+          fontSize: 54,
+          fontWeight: 600,
+          lineHeight: 1.15,
+          letterSpacing: "-1.5px",
         },
+        post.data.title
+      ),
+      el(
+        "div",
         {
-          type: "div",
-          props: {
-            style: { marginTop: 32, fontSize: 28, color: OG.accent },
-            children: meta,
-          },
+          display: "-webkit-box",
+          overflow: "hidden",
+          lineClamp: 2,
+          boxOrient: "vertical",
+          marginTop: 18,
+          fontSize: 26,
+          lineHeight: 1.4,
+          color: OG.muted,
         },
-      ],
-    }),
+        post.data.description
+      ),
+      el("div", { marginTop: "auto", fontSize: 22, color: OG.faint }, meta),
+    ]),
     {
       width: OG.width,
       height: OG.height,
       embedFont: true,
       fonts: await loadGoogleFonts(
-        frameText(frame) + post.data.title + meta + SITE.title
+        kicker + post.data.title + post.data.description + meta
       ),
     }
   );

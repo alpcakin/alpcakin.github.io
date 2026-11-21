@@ -1,6 +1,6 @@
 /*
  * Profile facts for the homepage and the site OG image. Keep it short — the
- * site is not the CV. The about paragraphs live in src/pages/index.astro.
+ * site is not the CV. The intro paragraphs live in src/pages/index.astro.
  */
 
 /* Türkiye storefront on purpose: the id-only link opens the US storefront on
@@ -8,34 +8,46 @@
 export const ODESH_APP_STORE =
   "https://apps.apple.com/tr/app/odesh/id6802964428";
 
-export const jobTitle = "software engineer";
+export const jobTitle = "Software engineer";
 export const place = "Pécs, Hungary";
 export const role = `${jobTitle} · ${place}`;
 
 export const tagline =
-  "I build software end to end — from backend services to mobile apps and command-line tools.";
+  "I build software end to end — backend services, mobile apps and command-line tools.";
 
-/** Shown under the tagline with the accent status dot. */
-export const status = "open to software engineering roles";
+/** Shown under the intro with the green status dot. */
+export const status =
+  "Open to software engineering roles — full-time or contract";
 
-export interface LogEntry {
-  org: string;
+export interface Position {
   role: string;
-  /** Makes `org` a link, e.g. to a store listing. */
-  href?: string;
+  org: string;
+  period: string;
+  /** One sentence. */
+  summary: string;
 }
 
-/** Newest first, like `git log`; no dates — it all fits in the last two years. */
-export const experience: LogEntry[] = [
+/** Newest first. */
+export const experience: Position[] = [
   {
-    org: "odesh",
-    role: "shipped to the App Store",
-    href: ODESH_APP_STORE,
+    role: "Software Engineering Intern",
+    org: "Doğuş Teknoloji",
+    period: "Jul – Sep 2026",
+    summary:
+      "Docker images, Kubernetes manifests and an OpenTelemetry pipeline for backend services, in Istanbul.",
   },
-  { org: "Doğuş Teknoloji", role: "software engineering intern" },
-  { org: "BayerPOS", role: "co-founder" },
   {
-    org: "University of Pécs",
-    role: "B.Sc. Computer Science Engineering",
+    role: "Co-founder",
+    org: "BayerPOS",
+    period: "2026",
+    summary:
+      "Offline-first POS and inventory software for retail shops. I owned the database layer and an AI-assisted invoice OCR pipeline.",
   },
 ];
+
+export const education = {
+  degree: "B.Sc. Computer Science Engineering",
+  school: "University of Pécs",
+  period: "Expected Jan 2027",
+  note: "Thesis: Financial Insights, an AI news analysis and alert app for investors (in Projects above).",
+};

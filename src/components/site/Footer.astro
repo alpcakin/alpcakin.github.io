@@ -1,0 +1,41 @@
+---
+import { SITE } from "@/config";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <span>© {year} {SITE.author}</span>
+  <span class="foot-links">
+    <a href="/rss.xml" class="lnk">RSS</a>
+    <span class="mono">Pécs, Hungary</span>
+  </span>
+</footer>
+
+<style>
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 18px var(--pad);
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .foot-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .foot .lnk {
+    color: var(--faint);
+  }
+
+  .foot .lnk:hover {
+    color: var(--text);
+  }
+</style>

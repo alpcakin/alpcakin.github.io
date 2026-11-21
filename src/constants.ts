@@ -1,28 +1,19 @@
 import { SITE } from "@/config";
 
 /**
- * tmux-style windows shown in the top bar. Each one maps to a pane on the
- * homepage (`id` = the pane's element id); on other pages the bar links to
- * `href` instead. `match` marks the window as current on matching paths.
- * Numbering starts at 1 (tmux `base-index 1`); the pane `index` props match.
+ * Links in the card's top bar. `match` marks the link as current on paths
+ * starting with one of the prefixes.
  */
-export interface TmuxWindow {
-  id: string;
+export interface NavItem {
   label: string;
   href: string;
   match?: string[];
 }
 
-export const WINDOWS: TmuxWindow[] = [
-  { id: "about", label: "about", href: "/#about" },
-  { id: "work", label: "work", href: "/#work" },
-  {
-    id: "writing",
-    label: "writing",
-    href: "/posts/",
-    match: ["/posts", "/tags"],
-  },
-  { id: "contact", label: "contact", href: "/#contact" },
+export const NAV: NavItem[] = [
+  { label: "Work", href: "/#work" },
+  { label: "Writing", href: "/posts/", match: ["/posts", "/tags"] },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export interface Social {

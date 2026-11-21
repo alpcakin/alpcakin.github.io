@@ -2,355 +2,324 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import Pane from "@/components/tui/Pane.astro";
-import Prompt from "@/components/tui/Prompt.astro";
-import WorkPane from "@/components/work/WorkPane.astro";
+import Icon from "@/components/Icon.astro";
 import PostList from "@/components/PostList.astro";
-import BootIntro from "@/components/BootIntro.astro";
+import ProjectTabs from "@/components/work/ProjectTabs.astro";
 import portrait from "@/assets/images/alp-cakin.jpeg";
 import { projects } from "@/data/projects";
-import { experience, role, status, tagline } from "@/data/profile";
+import {
+  ODESH_APP_STORE,
+  education,
+  experience,
+  role,
+  status,
+} from "@/data/profile";
 import { EMAIL, SOCIALS } from "@/constants";
+import { SITE } from "@/config";
 import getSortedPosts from "@/utils/getSortedPosts";
 
-const allPosts = getSortedPosts(await getCollection("blog"));
-const latestPosts = allPosts.slice(0, 3);
-const profileLinks = SOCIALS.filter(s =>
-  ["github", "linkedin"].includes(s.name)
-);
+const latestPosts = getSortedPosts(await getCollection("blog")).slice(0, 3);
+const social = (name: string) => SOCIALS.find(s => s.name === name)!;
+const github = social("github");
+const linkedin = social("linkedin");
+const contactLinks = ["github", "linkedin", "substack"].map(social);
 ---
 
 <Layout>
-  <main id="main-content" class="shell">
-    <!-- Row 1: who -->
-    <div class="row">
-      <Pane id="whoami" title="whoami" level={0} class="who" data-boot-root>
-        <Prompt cmd="whoami" />
-        <h1 class="name" data-boot="decode">
-          Alp Çakın<span class="cursor" aria-hidden="true"></span>
-        </h1>
-        <p class="role" data-boot="type">{role}</p>
-        <p class="tagline" data-boot="human">{tagline}</p>
-        <p class="status" data-boot="print">
-          <span class="accent" aria-hidden="true">●</span>
-          {status}
-        </p>
-        <div class="actions" data-boot="print">
-          <a href={`mailto:${EMAIL}`} class="btn btn--solid">mail me ⏎</a>
-          {
-            profileLinks.map(social => (
-              <a
-                href={social.href}
-                class="lk lk--ul"
-                target="_blank"
-                rel="noopener noreferrer"
-                title={social.linkTitle}
-              >
-                {social.name} <span aria-hidden="true">↗</span>
-              </a>
-            ))
-          }
+  <main id="main-content">
+    <!-- Intro -->
+    <section class="intro" aria-labelledby="intro-name">
+      <div class="intro-head">
+        <Image
+          src={portrait}
+          alt={SITE.author}
+          width={144}
+          height={144}
+          loading="eager"
+          class="intro-photo"
+        />
+        <div>
+          <h1 id="intro-name" class="intro-name">{SITE.author}</h1>
+          <p class="intro-role">{role}</p>
         </div>
-      </Pane>
+      </div>
+      <p class="intro-lead">
+        I build software end to end — backend services, mobile apps and
+        command-line tools. I'm a final-year Computer Science Engineering
+        student at the University of Pécs, and right now I'm learning systems
+        programming in Rust by writing the core pieces myself.
+      </p>
+      <p class="intro-more">
+        My app <a
+          href={ODESH_APP_STORE}
+          class="lnk"
+          target="_blank"
+          rel="noopener noreferrer">odesh</a
+        > is live on the App Store with real users, and this summer I interned at
+        Doğuş Teknoloji, working with Docker, Kubernetes and OpenTelemetry.
+      </p>
+      <p class="intro-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        {status}
+      </p>
+      <div class="pills intro-links">
+        <a
+          href={github.href}
+          class="pill"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={github.linkTitle}
+        >
+          <Icon name="github" /> GitHub
+        </a>
+        <a
+          href={linkedin.href}
+          class="pill"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={linkedin.linkTitle}
+        >
+          <Icon name="linkedin" /> LinkedIn
+        </a>
+        <a href={`mailto:${EMAIL}`} class="pill">
+          <Icon name="mail" /> Email
+        </a>
+      </div>
+    </section>
 
-      <Pane
-        id="about"
-        index={1}
-        title="about"
-        class="about-pane"
-        data-boot-root
-      >
-        <div class="about">
-          <figure class="portrait" data-boot="scan">
-            <Image
-              src={portrait}
-              alt="Portrait of Alp Çakın"
-              widths={[120, 240]}
-              sizes="120px"
-              loading="lazy"
-            />
-          </figure>
-          <div class="about-copy" data-boot="print">
-            <p>
-              Final-year Computer Science Engineering student at the University
-              of Pécs, graduating in January 2027. I'm curious, eager to learn
-              and always in the middle of learning something new — right now
-              that's systems programming in <strong>Rust</strong>, where I write
-              the core pieces myself.
-            </p>
-            <p>
-              An internship at <strong>Doğuş Teknoloji</strong> put me hands-on with
-              PostgreSQL, Docker, Kubernetes and OpenTelemetry. Day to day I work
-              in Rust, C#/.NET, Python, TypeScript and SQL, and I keep up regular
-              algorithm practice.
-            </p>
-          </div>
-        </div>
-        <Prompt cmd="git log --graph --oneline" tight />
-        <ol class="log" data-boot="lines">
-          {
-            experience.map(entry => (
-              <li class="log-entry">
-                <span class="log-node" aria-hidden="true">
-                  *
-                </span>
-                <span class="log-org">
-                  {entry.href ? (
-                    <a
-                      href={entry.href}
-                      class="lk lk--ul"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {entry.org} <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    entry.org
-                  )}
-                </span>
-                <span class="log-role">{entry.role}</span>
-              </li>
-            ))
-          }
-        </ol>
-      </Pane>
-    </div>
+    <!-- Projects -->
+    <section id="work" class="section" aria-labelledby="work-label">
+      <h2 id="work-label" class="section-label">Projects</h2>
+      <ProjectTabs projects={projects} />
+    </section>
 
-    <!-- Row 2: work -->
-    <WorkPane projects={projects} index={2} />
+    <!-- Experience -->
+    <section class="section" aria-labelledby="experience-label">
+      <h2 id="experience-label" class="section-label">Experience</h2>
+      <ul class="entries">
+        {
+          experience.map(entry => (
+            <li>
+              <div class="entry-head">
+                <h3 class="entry-title">
+                  {entry.role} <span class="muted">· {entry.org}</span>
+                </h3>
+                <span class="mono faint">{entry.period}</span>
+              </div>
+              <p class="entry-text">{entry.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-    <!-- Row 3: writing + contact -->
-    <div class="row">
-      <Pane id="writing" index={3} title="writing" class="fill" data-boot-root>
-        <p class="soft writing-intro" data-boot="type">
-          I also write about economics and technology.
-        </p>
-        <PostList posts={latestPosts} variant="compact" />
-        <p class="writing-more" data-boot="print">
-          <a href="/posts/" class="lk lk--ul">all {allPosts.length} posts →</a>
-        </p>
-      </Pane>
+    <!-- Education -->
+    <section class="section" aria-labelledby="education-label">
+      <h2 id="education-label" class="section-label">Education</h2>
+      <div class="entry-head">
+        <h3 class="entry-title">
+          {education.degree}
+          <span class="muted">· {education.school}</span>
+        </h3>
+        <span class="mono faint">{education.period}</span>
+      </div>
+      <p class="entry-text">{education.note}</p>
+    </section>
 
-      <Pane id="contact" index={4} title="contact" class="side" data-boot-root>
-        <Prompt cmd="mail" tight />
-        <p class="contact-mail" data-boot="decode">
-          <a href={`mailto:${EMAIL}`} class="lk">{EMAIL}</a>
-        </p>
-        <p class="dim contact-note" data-boot="type">
-          full-time roles · contract work
-        </p>
-        <ul class="contact-links" data-boot="lines">
-          {
-            SOCIALS.map(social => (
-              <li>
-                <a
-                  href={social.href}
-                  class="lk lk--ul"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={social.linkTitle}
-                >
-                  {social.name} <span aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </Pane>
-    </div>
+    <!-- Writing -->
+    <section id="writing" class="section" aria-labelledby="writing-label">
+      <div class="section-head">
+        <h2 id="writing-label" class="section-label">Writing</h2>
+        <span class="section-note faint">Economics and technology</span>
+      </div>
+      <PostList posts={latestPosts} variant="compact" />
+      <a href="/posts/" class="pill writing-more">
+        All posts <Icon name="arrow-right" />
+      </a>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section" aria-labelledby="contact-label">
+      <h2 id="contact-label" class="section-label">Contact</h2>
+      <p class="contact-text">
+        Open to full-time roles and contract work. Email is the fastest way to
+        reach me.
+      </p>
+      <div class="pills contact-links">
+        <a href={`mailto:${EMAIL}`} class="pill pill--solid">
+          <Icon name="mail" />
+          {EMAIL}
+        </a>
+        {
+          contactLinks.map(link => (
+            <a
+              href={link.href}
+              class="pill"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={link.linkTitle}
+            >
+              {link.name === "github"
+                ? "GitHub"
+                : link.name === "linkedin"
+                  ? "LinkedIn"
+                  : "Substack"}
+            </a>
+          ))
+        }
+      </div>
+    </section>
   </main>
-  <BootIntro />
 </Layout>
 
 <style>
-  /* ── Row 1: whoami + about side by side, stacked on small screens ── */
-  :global(.pane.who) {
-    flex: 1 1 420px;
+  /* ── Intro ── */
+  .intro {
+    padding: 48px var(--pad) 44px;
+  }
+
+  .intro-head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .intro :global(.intro-photo) {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .intro-name {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .intro-role {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .intro-lead,
+  .intro-more {
+    font-size: 16.5px;
+    line-height: 1.65;
+  }
+
+  .intro-lead {
+    margin: 28px 0 0;
+  }
+
+  .intro-more {
+    margin: 14px 0 0;
+    color: var(--muted);
+  }
+
+  .intro-more .lnk {
+    color: var(--text);
+  }
+
+  .intro-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 3px rgb(48 209 88 / 0.18);
+  }
+
+  .intro-links {
+    margin-top: 20px;
+  }
+
+  /* ── Projects ── */
+  #work {
+    padding-bottom: 48px;
+  }
+
+  /* ── Experience / education ── */
+  .entries {
     display: flex;
     flex-direction: column;
-  }
-
-  :global(.pane.about-pane) {
-    flex: 1.5 1 560px;
-  }
-
-  /* ── whoami ── */
-  .name {
-    margin: 14px 0 0;
-    font-size: clamp(40px, 4.2vw, 60px);
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-  }
-
-  .role {
-    margin: 14px 0 0;
-    color: var(--accent);
-    font-weight: 500;
-  }
-
-  .tagline {
-    margin: 18px 0 0;
-    max-width: 40ch;
-    font-size: 17px;
-    line-height: 1.6;
-  }
-
-  .status {
-    display: flex;
-    gap: 10px;
-    margin: 20px 0 0;
-    color: var(--soft-foreground);
-  }
-
-  /* Pinned to the bottom when the row is taller than whoami. */
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    margin-top: auto;
-    padding-top: 26px;
-  }
-
-  /* ── about ── */
-  .about {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px 24px;
-    align-items: flex-start;
-    margin-bottom: 24px;
-  }
-
-  .about-copy {
-    flex: 1 1 260px;
-    min-width: 0;
-    max-width: 68ch;
-  }
-
-  .about-copy p {
-    margin: 0 0 14px;
-  }
-
-  .about-copy p:last-child {
-    margin-bottom: 0;
-  }
-
-  .about-copy strong {
-    color: var(--foreground-strong);
-    font-weight: 600;
-  }
-
-  /* Phosphor duotone; true colours on hover. */
-  .portrait {
-    position: relative;
-    flex: 0 0 112px;
+    gap: 24px;
     margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    background: var(--accent);
-  }
-
-  .portrait :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    transform: scale(1.5);
-    transform-origin: 43% 52%;
-    filter: grayscale(1) contrast(1.15) brightness(0.95);
-    mix-blend-mode: multiply;
-    transition: filter 0.3s ease;
-  }
-
-  .portrait::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 2px,
-      rgb(0 0 0 / 0.18) 3px
-    );
-    transition: opacity 0.3s ease;
-  }
-
-  .portrait:hover :global(img) {
-    filter: none;
-    mix-blend-mode: normal;
-  }
-
-  .portrait:hover::after {
-    opacity: 0;
-  }
-
-  .log {
-    display: grid;
-    gap: 10px;
-    margin: 12px 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .log-entry {
-    display: grid;
-    grid-template-columns: 2ch minmax(0, 1fr);
-    line-height: 1.5;
+  .entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
   }
 
-  .log-node {
-    grid-row: span 2;
-    color: var(--accent);
-  }
-
-  .log-org {
+  .entry-title {
+    margin: 0;
+    font-size: 15.5px;
     font-weight: 600;
   }
 
-  .log-role {
-    color: var(--muted-foreground);
-    font-size: 14px;
+  .entry-title .muted {
+    font-weight: 400;
   }
 
-  /* ── writing ── */
-  .writing-intro {
-    margin: 0 0 12px;
+  .entry-text {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* ── Writing ── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .section-head .section-label {
+    margin: 0;
+  }
+
+  .section-note {
+    font-size: 13px;
   }
 
   .writing-more {
-    margin: 14px 0 0;
+    margin-top: 20px;
   }
 
-  /* ── contact ── */
-  .contact-mail {
-    margin: 10px 0 0;
-    font-size: clamp(18px, 1.6vw, 22px);
-    line-height: 1.3;
-    font-weight: 700;
-    overflow-wrap: anywhere;
+  /* ── Contact ── */
+  #contact {
+    padding-bottom: 48px;
   }
 
-  .contact-note {
-    margin: 6px 0 0;
-    font-size: 14px;
+  .contact-text {
+    margin: 0;
+    font-size: 16.5px;
   }
 
   .contact-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .portrait :global(img),
-    .portrait::after {
-      transition: none;
-    }
+    margin-top: 20px;
   }
 </style>

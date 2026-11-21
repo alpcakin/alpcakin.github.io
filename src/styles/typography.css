@@ -1,24 +1,20 @@
 /*
  * Long-form prose (`.prose`) — blog posts and any rendered markdown.
- *
- * Markdown is shown "as the source would read": headings keep their `##`
- * markers, lists keep `-`, quotes keep `>`. The markers are generated content
- * hidden from assistive tech (`content: … / ""`).
+ * Sized for the card: ~75 characters per line at 16.5px.
  */
 @layer components {
   .prose {
     font-family: var(--font-prose);
-    font-size: 16px;
-    line-height: 1.8;
-    color: var(--foreground);
-    max-width: 72ch;
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: var(--text);
     overflow-wrap: break-word;
   }
 
   @media (max-width: 480px) {
     .prose {
-      font-size: 15px;
-      line-height: 1.75;
+      font-size: 16px;
+      line-height: 1.7;
     }
   }
 
@@ -27,158 +23,117 @@
   }
 
   .prose :where(p, ul, ol, blockquote, pre, table, figure, details) {
-    margin: 0 0 1.4em;
+    margin: 0 0 1.3em;
   }
 
-  /* ── Headings: `## Title` ── */
+  /* ── Headings ── */
   .prose :where(h2, h3, h4) {
     position: relative;
-    margin: 2.4em 0 0.8em;
-    color: var(--foreground-strong);
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    scroll-margin-top: calc(var(--bar-height) + 24px);
+    margin: 2.2em 0 0.6em;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    scroll-margin-top: 24px;
   }
 
   .prose h2 {
-    font-size: 22px;
-    --heading-mark: "## ";
+    font-size: 21px;
   }
 
   .prose h3 {
     font-size: 18px;
-    --heading-mark: "### ";
   }
 
   .prose h4 {
-    font-size: 16px;
-    --heading-mark: "#### ";
+    font-size: 16.5px;
   }
 
-  .prose :where(h2, h3, h4)::before {
-    content: var(--heading-mark);
-    content: var(--heading-mark) / "";
-    color: var(--accent);
-    font-weight: 500;
-  }
-
-  /* With JS the marker becomes a real permalink (see PostDetails.astro). */
-  .prose :where(h2, h3, h4).has-anchor::before {
-    content: none;
-  }
-
+  /* Permalink added by PostDetails.astro; shown in the margin on hover. */
   .prose .heading-anchor {
-    color: var(--accent);
-    font-weight: 500;
+    position: absolute;
+    top: 0;
+    left: -1.1em;
+    width: 1.1em;
+    color: var(--faint);
+    font-weight: 400;
     text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
   }
 
   .prose .heading-anchor::before {
-    content: var(--heading-mark);
-    content: var(--heading-mark) / "";
+    content: "#";
+    content: "#" / "";
   }
 
-  .prose .heading-anchor:hover {
-    background: var(--accent);
-    color: var(--accent-foreground);
+  .prose :where(h2, h3, h4):hover .heading-anchor,
+  .prose .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  @media (max-width: 640px) {
+    .prose .heading-anchor {
+      display: none;
+    }
   }
 
   /* ── Inline ── */
   .prose strong {
-    color: var(--foreground-strong);
     font-weight: 600;
   }
 
   .prose em {
     font-style: italic;
-    color: var(--soft-foreground);
   }
 
   .prose a {
-    color: var(--foreground-strong);
+    color: var(--text);
     text-decoration: underline;
-    text-decoration-color: var(--accent);
+    text-decoration-color: var(--line-strong);
     text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    transition:
-      background-color 0.12s ease,
-      color 0.12s ease;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease;
   }
 
   .prose a:hover {
-    background: var(--accent);
-    color: var(--accent-foreground);
-    text-decoration-color: transparent;
+    text-decoration-color: currentColor;
   }
 
   .prose :not(pre) > code {
     padding: 0.1em 0.4em;
-    border: 1px solid var(--border);
-    background: var(--muted);
-    color: var(--accent);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--chip);
     font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-size: 0.86em;
   }
 
-  /* ── Lists: `- item`, `01. item` ── */
+  /* ── Lists ── */
   .prose ul,
   .prose ol {
-    padding: 0;
-    list-style: none;
+    padding-left: 1.3em;
   }
 
   .prose li {
-    position: relative;
-    padding-left: 3ch;
-    margin: 0.45em 0;
+    margin: 0.4em 0;
+    padding-left: 0.2em;
   }
 
-  .prose ul > li::before {
-    content: "-";
-    content: "-" / "";
-    position: absolute;
-    left: 0.5ch;
-    color: var(--accent);
-  }
-
-  .prose ol {
-    counter-reset: prose-ol;
-  }
-
-  .prose ol > li {
-    counter-increment: prose-ol;
-    padding-left: 4ch;
-  }
-
-  .prose ol > li::before {
-    content: counter(prose-ol, decimal-leading-zero) ".";
-    content: counter(prose-ol, decimal-leading-zero) "." / "";
-    position: absolute;
-    left: 0;
-    color: var(--accent);
+  .prose li::marker {
+    color: var(--faint);
   }
 
   .prose li > :where(ul, ol) {
     margin: 0.3em 0 0;
   }
 
-  /* ── Quote: `> text` ── */
+  /* ── Quote ── */
   .prose blockquote {
-    position: relative;
-    padding: 0.2em 0 0.2em 3ch;
-    color: var(--soft-foreground);
-    border-left: 1px dashed var(--border-strong);
     margin-left: 0;
-  }
-
-  .prose blockquote::before {
-    content: ">";
-    content: ">" / "";
-    position: absolute;
-    left: 1ch;
-    top: 0.2em;
-    color: var(--accent);
+    padding: 0.1em 0 0.1em 1.1em;
+    border-left: 2px solid var(--line-strong);
+    color: var(--muted);
   }
 
   .prose blockquote > :last-child {
@@ -187,60 +142,53 @@
 
   /* ── Rule ── */
   .prose hr {
+    margin: 2.6em 0;
     border: 0;
-    margin: 2.8em 0;
-    height: 1.8em;
-    text-align: center;
+    border-top: 1px solid var(--line);
   }
 
-  .prose hr::after {
-    content: "* * *";
-    content: "* * *" / "";
-    color: var(--muted-foreground);
-    letter-spacing: 0.6em;
-  }
-
-  /* ── Figures (rehype/figures.js): an image viewer window ── */
+  /* ── Figures (rehype/figures.js) ── */
   .prose .post-figure {
     margin: 2em 0;
-    border: 1px solid var(--border);
-    background: var(--surface-sunken);
-  }
-
-  .prose .post-figure-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 14px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--soft-foreground);
-  }
-
-  .prose .post-figure-index {
-    color: var(--accent);
+    overflow: hidden;
+    border-radius: var(--well-radius);
+    background: var(--well);
+    box-shadow: 0 0 0 1px var(--line);
   }
 
   .prose .post-figure-link {
     display: block;
-    background: transparent;
     cursor: zoom-in;
     text-decoration: none;
-  }
-
-  .prose .post-figure-link:hover {
-    background: transparent;
-  }
-
-  .prose img {
-    max-width: 100%;
-    height: auto;
   }
 
   .prose .post-figure img {
     display: block;
     width: 100%;
+    height: auto;
+  }
+
+  .prose .post-figure-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .prose .post-figure-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--faint);
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
   }
 
   /* ── Tables ── */
@@ -249,60 +197,62 @@
     width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 14.5px;
     line-height: 1.5;
   }
 
   .prose th {
     text-align: left;
-    font-weight: 600;
-    color: var(--muted-foreground);
-    border-bottom: 1px solid var(--border-strong);
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .prose :where(th, td) {
     padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
     vertical-align: top;
+  }
+
+  .prose :where(th, td):first-child {
+    padding-left: 0;
   }
 
   /* ── Collapsible table of contents (remark-collapse) ── */
   .prose details {
-    border: 1px solid var(--border);
     padding: 0 16px;
+    border-radius: var(--well-radius);
+    background: var(--well);
+    box-shadow: 0 0 0 1px var(--line);
   }
 
   .prose summary {
-    cursor: pointer;
     padding: 10px 0;
-    color: var(--muted-foreground);
+    color: var(--muted);
+    cursor: pointer;
   }
 
   .prose details[open] summary {
-    border-bottom: 1px solid var(--border);
     margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
   }
 
-  /* ── Code blocks (Shiki, dark theme tokens) ── */
+  /* ── Code blocks (Shiki) ── */
   .prose pre {
     padding: 16px 18px;
-    border: 1px solid var(--border);
+    border-radius: var(--well-radius);
+    box-shadow: 0 0 0 1px var(--line);
     overflow-x: auto;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.65;
-  }
-
-  .prose pre:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 2px;
   }
 }
 
 /* Shiki emits both themes as CSS variables (`defaultColor: false`); the site
-   only ever shows the dark set, on the terminal's own sunken surface. */
+   only shows the dark set. */
 .astro-code {
   display: flex;
-  background: var(--surface-sunken) !important;
+  background: var(--well) !important;
   color: var(--shiki-dark);
   font-family: var(--font-mono);
 }
@@ -320,22 +270,23 @@
 .astro-code .line.diff.add {
   display: inline-block;
   width: 100%;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: rgb(48 209 88 / 0.14);
 }
 
 .astro-code .line.diff.remove {
   display: inline-block;
   width: 100%;
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  background: rgb(255 99 99 / 0.14);
 }
 
 .astro-code .line.highlighted {
   display: inline-block;
   width: 100%;
-  background: var(--hover);
+  background: var(--hover-strong);
 }
 
 .astro-code .highlighted-word {
-  border: 1px solid var(--border-strong);
   padding: 0 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
 }

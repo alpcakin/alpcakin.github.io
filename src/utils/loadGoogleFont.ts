@@ -34,20 +34,10 @@ async function loadGoogleFonts(
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
-  // Same face as the site (IBM Plex Mono), subset to the characters used.
+  // Same face as the site (Geist), subset to the characters used.
   const fontsConfig = [
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 700,
-      style: "normal",
-    },
+    { name: "Geist", font: "Geist", weight: 400, style: "normal" },
+    { name: "Geist", font: "Geist", weight: 600, style: "normal" },
   ];
 
   const fonts = await Promise.all(

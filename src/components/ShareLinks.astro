@@ -1,70 +1,27 @@
 ---
-/** Text share links for the current page, plus a copy-link button. */
+/** Share links for the current page, plus a copy-link button. */
 import { SHARE_LINKS } from "@/constants";
 
 const url = Astro.url.href;
+const label = { x: "Share on X", linkedin: "Share on LinkedIn" } as const;
 ---
 
-<div class="share">
-  <span class="dim">share:</span>
-  <ul class="share-list">
-    {
-      SHARE_LINKS.map(link => (
-        <li>
-          <a
-            href={`${link.href}${encodeURIComponent(url)}`}
-            class="lk lk--ul"
-            target="_blank"
-            rel="noopener noreferrer"
-            title={link.linkTitle}
-          >
-            {link.name}
-          </a>
-        </li>
-      ))
-    }
-    <li>
-      <button type="button" class="share-copy" data-copy-url={url}>
-        copy link
-      </button>
-    </li>
-  </ul>
+<div class="pills share">
+  {
+    SHARE_LINKS.map(link => (
+      <a
+        href={`${link.href}${encodeURIComponent(url)}`}
+        class="pill"
+        target="_blank"
+        rel="noopener noreferrer"
+        title={link.linkTitle}
+      >
+        {label[link.name]}
+      </a>
+    ))
+  }
+  <button type="button" class="pill" data-copy-url={url}>Copy link</button>
 </div>
-
-<style>
-  .share {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 14px;
-    font-size: 14px;
-  }
-
-  .share-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .share-copy {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--foreground);
-    font: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 4px;
-  }
-
-  .share-copy:hover {
-    background: var(--foreground);
-    color: var(--background);
-  }
-</style>
 
 <script>
   function initCopy() {
@@ -76,11 +33,11 @@ const url = Astro.url.href;
             await navigator.clipboard.writeText(
               btn.dataset.copyUrl ?? location.href
             );
-            btn.textContent = "copied ✓";
+            btn.textContent = "Copied";
           } catch {
-            btn.textContent = "copy failed";
+            btn.textContent = "Copy failed";
           }
-          setTimeout(() => (btn.textContent = "copy link"), 1400);
+          setTimeout(() => (btn.textContent = "Copy link"), 1400);
         })
       );
   }

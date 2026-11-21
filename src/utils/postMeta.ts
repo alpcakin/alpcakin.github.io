@@ -18,11 +18,18 @@ export function readingMinutes(post: CollectionEntry<"blog">): number {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
-/** ISO-style calendar date (`2026-04-15`) in the post's timezone. */
-export function isoDate(date: Date, tz?: string): string {
+/** Readable date (`Oct 28, 2026`) in the post's timezone. */
+export function longDate(date: Date, tz?: string): string {
   return dayjs(date)
     .tz(tz || SITE.timezone)
-    .format("YYYY-MM-DD");
+    .format("MMM D, YYYY");
+}
+
+/** Month and year (`Oct 2026`) in the post's timezone. */
+export function monthDate(date: Date, tz?: string): string {
+  return dayjs(date)
+    .tz(tz || SITE.timezone)
+    .format("MMM YYYY");
 }
 
 /** Publication and (if later) modification dates of a post. */
@@ -30,9 +37,10 @@ export function postDates(post: CollectionEntry<"blog">) {
   const { pubDatetime, modDatetime, timezone: tz } = post.data;
   const updated = modDatetime && modDatetime > pubDatetime ? modDatetime : null;
   return {
-    published: isoDate(pubDatetime, tz),
+    published: longDate(pubDatetime, tz),
+    publishedMonth: monthDate(pubDatetime, tz),
     publishedISO: pubDatetime.toISOString(),
-    updated: updated ? isoDate(updated, tz) : null,
+    updated: updated ? longDate(updated, tz) : null,
     updatedISO: updated ? updated.toISOString() : null,
   };
 }

@@ -3,8 +3,9 @@ import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import { SITE } from "@/config";
-import Header from "@/components/Header.astro";
-import StatusBar from "@/components/StatusBar.astro";
+import HiveBackground from "@/components/HiveBackground.astro";
+import Nav from "@/components/site/Nav.astro";
+import Footer from "@/components/site/Footer.astro";
 import Lightbox from "@/components/Lightbox.astro";
 import "@/styles/global.css";
 
@@ -18,10 +19,6 @@ type Props = {
   pubDatetime?: Date;
   modDatetime?: Date | null;
   scrollSmooth?: boolean;
-  /** Status line mode block (see StatusBar.astro). */
-  mode?: string;
-  /** Status line hint. */
-  hint?: string;
 };
 
 const {
@@ -34,9 +31,26 @@ const {
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
-  mode,
-  hint,
 } = Astro.props;
+
+/* Between pages only the card's content moves: it fades out, the new one
+   fades up into the same place. Everything else (ground, card, bar) holds. */
+const contentSwap = {
+  old: {
+    name: "card-out",
+    duration: "0.14s",
+    easing: "ease-in",
+    fillMode: "both",
+  },
+  new: {
+    name: "card-in",
+    duration: "0.42s",
+    delay: "0.06s",
+    easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    fillMode: "both",
+  },
+};
+const contentAnimation = { forwards: contentSwap, backwards: contentSwap };
 
 const socialImageURL = new URL(ogImage, Astro.url);
 
@@ -65,52 +79,23 @@ const structuredData = pubDatetime
   lang={`${SITE.lang ?? "en"}`}
   class={`${scrollSmooth ? "scroll-smooth" : ""}`}
   translate="no"
+  transition:animate="none"
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <!-- ?v busts browsers' favicon cache, which kept the old paper-theme "A". -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <meta name="theme-color" content="#0a0e0b" />
+    <!-- ?v busts browsers' favicon cache (it kept old icons after redesigns). -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <meta name="theme-color" content="#090b0f" />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Boot sequence gate (scripts/boot.ts): runs before first paint so the
-         parts that will be typed out never flash in. Keep in sync with gate(). -->
-    <script is:inline>
-      (() => {
-        if (window.__bootGate) return;
-        window.__bootGate = true;
-        const root = document.documentElement;
-        try {
-          if (
-            matchMedia("(prefers-reduced-motion: reduce)").matches ||
-            navigator.webdriver
-          )
-            return;
-          const home = location.pathname === "/";
-          if (
-            home &&
-            (location.hash || sessionStorage.getItem("terminal:booted"))
-          )
-            return;
-          root.setAttribute("data-booting", home ? "home" : "page");
-          // If the script never starts (slow or failed load), show everything.
-          setTimeout(() => {
-            if (!root.hasAttribute("data-boot-started"))
-              root.removeAttribute("data-booting");
-          }, 3000);
-        } catch {
-          root.removeAttribute("data-booting");
-        }
-      })();
-    </script>
-
-    <!-- Single UI typeface (see astro.config.ts `fonts`) -->
+    <!-- Typefaces (see astro.config.ts `fonts`) -->
     <Font
-      cssVariable="--font-mono"
+      cssVariable="--font-sans"
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}
     />
+    <Font cssVariable="--font-mono" />
 
     <!-- Disable auto-translation -->
     <meta name="google" content="notranslate" />
@@ -207,14 +192,27 @@ const structuredData = pubDatetime
     <ClientRouter />
   </head>
   <body>
-    <Header />
-    <slot />
-    <StatusBar mode={mode} hint={hint} />
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <HiveBackground />
+    <div class="page">
+      <div class="card-host">
+        <div class="card" data-card>
+          <Nav />
+          <div
+            transition:name="card-content"
+            transition:animate={contentAnimation}
+          >
+            <slot />
+          </div>
+          <Footer />
+        </div>
+        <div class="card-rim" data-rim aria-hidden="true"></div>
+      </div>
+    </div>
     <Lightbox />
   </body>
 </html>
 
 <script>
-  import "@/scripts/terminal";
-  import "@/scripts/boot";
+  import "@/scripts/site";
 </script>

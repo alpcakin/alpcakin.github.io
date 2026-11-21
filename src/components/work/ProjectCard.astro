@@ -1,0 +1,94 @@
+---
+/** One project (a tab panel in ProjectTabs): preview well, title + meta, two
+ *  sentences, a few tools. */
+import ProjectMedia from "@/components/work/ProjectMedia.astro";
+import type { Project } from "@/data/projects";
+
+type Props = {
+  project: Project;
+  eager?: boolean;
+};
+
+const { project, eager = false } = Astro.props;
+---
+
+<article class="project">
+  {project.media && <ProjectMedia media={project.media} eager={eager} />}
+  <div class="project-head">
+    <h3 class="project-title">
+      {project.title}
+      <span class="project-meta">{project.meta}</span>
+    </h3>
+    {
+      project.links.length > 0 && (
+        <ul class="project-links">
+          {project.links.map(link => (
+            <li>
+              <a
+                href={link.href}
+                class="lnk"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {link.label} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+  <p class="project-desc">{project.description}</p>
+  <p class="project-tags mono faint">{project.tags.join(" · ")}</p>
+</article>
+
+<style>
+  .project-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-top: 20px;
+  }
+
+  .project:not(:has(.media)) .project-head {
+    margin-top: 0;
+  }
+
+  .project-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .project-meta {
+    margin-left: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--faint);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+  }
+
+  .project-desc {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .project-tags {
+    margin: 12px 0 0;
+  }
+</style>

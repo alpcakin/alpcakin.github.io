@@ -1,0 +1,28 @@
+---
+/**
+ * The page ground: an animated hex lattice (scripts/hive.ts). Persisted
+ * across ClientRouter navigations so the animation never restarts. Sized to
+ * the large viewport so mobile toolbars showing/hiding don't resize it.
+ * Without JavaScript the ground is just the plain dark colour.
+ */
+---
+
+<canvas class="hive" data-hive aria-hidden="true" transition:persist="hive"
+></canvas>
+
+<style>
+  .hive {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100lvh;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import "@/scripts/hive";
+</script>

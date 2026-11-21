@@ -60,16 +60,31 @@ export default defineConfig({
     },
   },
 
-  // One typeface for the whole terminal UI. `latin-ext` is required for
-  // Turkish/Hungarian characters (ç, ğ, ı, ş, é, ő…).
+  // Geist for everything, Geist Mono for dates, tags and code. `latin-ext` is
+  // required for Turkish/Hungarian characters (ç, ğ, ı, ş, é, ő…).
   fonts: [
     {
-      name: "IBM Plex Mono",
+      name: "Geist",
+      cssVariable: "--font-sans",
+      fallbacks: [
+        "ui-sans-serif",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "sans-serif",
+      ],
+      provider: fontProviders.google(),
+      weights: [400, 500, 600],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
+    },
+    {
+      name: "Geist Mono",
       cssVariable: "--font-mono",
       fallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       provider: fontProviders.google(),
-      weights: [400, 500, 600, 700],
-      styles: ["normal", "italic"],
+      weights: [400, 500],
+      styles: ["normal"],
       subsets: ["latin", "latin-ext"],
     },
   ],

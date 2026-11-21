@@ -1,7 +1,7 @@
 ---
 /**
  * Site-wide image viewer. Any `a[data-zoom]` wrapping an image opens its
- * `href` here instead of navigating (wired up in scripts/terminal.ts); without
+ * `href` here instead of navigating (wired up in scripts/site.ts); without
  * JavaScript the link simply opens the image file.
  */
 ---
@@ -16,7 +16,16 @@
       data-lightbox-close
       aria-label="Close image viewer"
     >
-      [esc] close
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg
+      >
     </button>
   </div>
   <div class="lightbox-well">
@@ -26,18 +35,24 @@
 
 <style>
   .lightbox {
-    width: min(1400px, calc(100vw - 2 * var(--gutter)));
-    max-width: none;
-    max-height: calc(100svh - 2 * var(--gutter));
+    width: auto;
+    max-width: min(1100px, calc(100vw - 32px));
+    max-height: calc(100svh - 32px);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--accent);
-    background: var(--background);
-    color: var(--foreground);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--card-radius);
+    background: var(--card);
+    color: var(--text);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 40px 120px rgb(0 0 0 / 0.6);
   }
 
   .lightbox::backdrop {
-    background: rgb(4 6 5 / 0.86);
+    background: rgb(5 7 10 / 0.82);
+    backdrop-filter: blur(6px);
   }
 
   .lightbox-bar {
@@ -45,9 +60,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 0 0 0 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
+    padding: 6px 6px 6px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
   }
 
   .lightbox-caption {
@@ -55,35 +70,39 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--soft-foreground);
+    color: var(--muted);
   }
 
   .lightbox-close {
+    display: inline-grid;
+    place-items: center;
     flex: none;
-    min-height: 40px;
-    padding: 0 14px;
+    width: 40px;
+    height: 40px;
     border: 0;
-    border-left: 1px solid var(--border);
+    border-radius: 10px;
     background: none;
-    color: var(--foreground);
-    font: inherit;
+    color: var(--muted);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   .lightbox-close:hover {
-    background: var(--foreground);
-    color: var(--background);
+    background: var(--hover-strong);
+    color: var(--text);
   }
 
   .lightbox-well {
     display: flex;
     justify-content: center;
-    background: var(--surface-sunken);
+    background: var(--well);
   }
 
   .lightbox-well img {
     display: block;
     max-width: 100%;
-    max-height: calc(100svh - 2 * var(--gutter) - 44px);
+    max-height: calc(100svh - 32px - 53px);
     width: auto;
     height: auto;
     object-fit: contain;

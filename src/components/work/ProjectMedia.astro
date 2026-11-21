@@ -1,17 +1,18 @@
 ---
 /**
- * The preview well of a project: a looping recording or a screenshot gallery
- * (see `ProjectMedia` in src/data/projects.ts).
+ * A project's 5:3 preview well: a looping recording or phone screenshots
+ * centred in a row (see `ProjectMedia` in src/data/projects.ts).
  *
  * Recordings never autoplay for `prefers-reduced-motion`, pause when scrolled
  * out of view or when their tab is hidden, and always have a pause control.
+ * Screenshots open full size in the lightbox.
  */
 import { Image, getImage } from "astro:assets";
 import type { ProjectMedia } from "@/data/projects";
 
 type Props = {
   media: ProjectMedia;
-  /** Load eagerly (the first, initially visible tab). */
+  /** Load eagerly (the first project, near the top of the page). */
   eager?: boolean;
 };
 
@@ -32,39 +33,56 @@ const shots =
     : [];
 ---
 
-<figure class="media" data-media={media.type} data-boot="tv">
-  <figcaption class="media-bar">
-    <span class="media-title">
-      <span class="accent" aria-hidden="true">●</span>
-      {media.title}
-    </span>
-    {
-      media.type === "video" && (
-        <button type="button" class="media-toggle" data-video-toggle hidden>
-          pause
-        </button>
-      )
-    }
-  </figcaption>
-
+<figure class="media" data-media={media.type}>
   {
     media.type === "video" && (
-      <video
-        class="media-video"
-        muted
-        loop
-        playsinline
-        preload={eager ? "metadata" : "none"}
-        poster={media.poster}
-        width={media.width}
-        height={media.height}
-        aria-label={media.label}
-        data-autoplay
-      >
-        {media.sources.map(source => (
-          <source src={source.src} type={source.type} />
-        ))}
-      </video>
+      <>
+        <video
+          class="media-video"
+          muted
+          loop
+          playsinline
+          preload={eager ? "metadata" : "none"}
+          poster={media.poster}
+          width={media.width}
+          height={media.height}
+          aria-label={media.label}
+          data-autoplay
+        >
+          {media.sources.map(source => (
+            <source src={source.src} type={source.type} />
+          ))}
+        </video>
+        <button
+          type="button"
+          class="media-toggle"
+          data-video-toggle
+          aria-label="Pause recording"
+          hidden
+        >
+          <svg
+            class="icon-pause"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+          <svg
+            class="icon-play"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" />
+          </svg>
+        </button>
+      </>
     )
   }
 
@@ -84,13 +102,12 @@ const shots =
               <Image
                 src={shot.image}
                 alt={shot.alt}
-                widths={[240, 360, 480]}
-                sizes="(max-width: 700px) 45vw, 240px"
+                widths={[180, 270, 360]}
+                sizes="(max-width: 640px) 22vw, 140px"
                 loading={eager ? "eager" : "lazy"}
                 class="shot-img"
               />
             </a>
-            <p class="shot-cap">{shot.caption}</p>
           </li>
         ))}
       </ul>
@@ -100,107 +117,113 @@ const shots =
 
 <style>
   .media {
-    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 5 / 3;
     margin: 0;
-    border: 1px solid var(--border);
-    background: var(--surface-sunken);
+    overflow: hidden;
+    border-radius: var(--well-radius);
+    background: var(--well);
+    box-shadow: 0 0 0 1px var(--line);
   }
 
-  /* On wide wells every preview gets the recording's 5:3 frame, so switching
-     tabs doesn't make the page jump. Narrow wells size to their content. */
-  @container (min-width: 640px) {
-    .shots {
-      aspect-ratio: 5 / 3;
-    }
-  }
-
-  .media-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 34px;
-    padding-left: 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    color: var(--muted-foreground);
-  }
-
-  .media-title {
-    display: flex;
-    gap: 8px;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .media-toggle {
-    align-self: stretch;
-    min-height: 34px;
-    padding: 0 14px;
-    border: 0;
-    border-left: 1px solid var(--border);
-    background: none;
-    color: var(--foreground);
-    font: inherit;
-  }
-
-  .media-toggle:hover {
-    background: var(--foreground);
-    color: var(--background);
-  }
-
-  /* ── Recording ── */
   .media-video {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 5 / 3;
-    background: #171717;
+    height: 100%;
+    object-fit: cover;
   }
 
-  /* ── Gallery ── */
+  .media-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(17 18 20 / 0.72);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .media:hover .media-toggle,
+  .media-toggle:focus-visible,
+  .media-toggle[data-paused] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .media-toggle {
+      opacity: 1;
+    }
+  }
+
+  .media-toggle:hover {
+    background: rgb(40 42 46 / 0.9);
+  }
+
+  .media-toggle .icon-play,
+  .media-toggle[data-paused] .icon-pause {
+    display: none;
+  }
+
+  .media-toggle[data-paused] .icon-play {
+    display: block;
+  }
+
+  /* Phone screenshots: a row of whole screens, centred in the well with equal
+     space above and below (four 9:19.5 shots fill ~78% of a 5:3 well). */
   .shots {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    align-content: center;
-    gap: 16px;
-    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5%;
+    height: 100%;
     margin: 0;
-    padding: clamp(12px, 2vw, 24px);
+    padding: 0 3.5%;
+    box-sizing: border-box;
     list-style: none;
   }
 
   .shot {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex: 0 1 23%;
     min-width: 0;
   }
 
   .shot-link {
     display: block;
-    border: 1px solid var(--border);
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 12px 30px rgb(0 0 0 / 0.3);
     cursor: zoom-in;
-    transition: border-color 0.15s ease;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .shot-link:hover {
-    border-color: var(--accent);
+    transform: translateY(-4px);
   }
 
   .shot-link :global(img) {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 9 / 19.5;
     object-fit: cover;
+    object-position: top;
   }
 
-  .shot-cap {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--muted-foreground);
+  @media (prefers-reduced-motion: reduce) {
+    .shot-link {
+      transition: none;
+    }
   }
 </style>
 
@@ -208,13 +231,17 @@ const shots =
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let observer: IntersectionObserver | null = null;
 
-  function setLabel(video: HTMLVideoElement) {
-    const toggle = video
-      .closest(".media")
-      ?.querySelector<HTMLButtonElement>("[data-video-toggle]");
+  function sync(video: HTMLVideoElement) {
+    const toggle = video.parentElement?.querySelector<HTMLButtonElement>(
+      "[data-video-toggle]"
+    );
     if (!toggle) return;
     toggle.hidden = false;
-    toggle.textContent = video.paused ? "play" : "pause";
+    toggle.toggleAttribute("data-paused", video.paused);
+    toggle.setAttribute(
+      "aria-label",
+      video.paused ? "Play recording" : "Pause recording"
+    );
   }
 
   function initVideos() {
@@ -232,7 +259,7 @@ const shots =
             isIntersecting &&
             !reduceMotion.matches &&
             video.dataset.userPaused === undefined;
-          if (wanted) video.play().catch(() => setLabel(video));
+          if (wanted) video.play().catch(() => sync(video));
           else video.pause();
         }
       },
@@ -240,21 +267,20 @@ const shots =
     );
 
     videos.forEach(video => {
-      video.addEventListener("play", () => setLabel(video));
-      video.addEventListener("pause", () => setLabel(video));
-      video
-        .closest(".media")
+      video.addEventListener("play", () => sync(video));
+      video.addEventListener("pause", () => sync(video));
+      video.parentElement
         ?.querySelector("[data-video-toggle]")
         ?.addEventListener("click", () => {
           if (video.paused) {
             delete video.dataset.userPaused;
-            video.play().catch(() => setLabel(video));
+            video.play().catch(() => sync(video));
           } else {
             video.dataset.userPaused = "";
             video.pause();
           }
         });
-      setLabel(video);
+      sync(video);
       observer!.observe(video);
     });
   }

@@ -1,0 +1,83 @@
+---
+/** The card's top bar: name on the left, three destinations on the right. */
+import { NAV } from "@/constants";
+import { SITE } from "@/config";
+
+const path = Astro.url.pathname;
+---
+
+<header class="nav">
+  <a href="/" class="nav-home" aria-current={path === "/" ? "page" : undefined}>
+    {SITE.author}
+  </a>
+  <nav aria-label="Primary">
+    <ul class="nav-links">
+      {
+        NAV.map(item => (
+          <li>
+            <a
+              href={item.href}
+              class="nav-link"
+              aria-current={
+                item.match?.some(prefix => path.startsWith(prefix))
+                  ? "page"
+                  : undefined
+              }
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+    padding: 0 calc(var(--pad) - 12px) 0 calc(var(--pad) - 10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-home,
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .nav-home {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-link {
+    color: var(--muted);
+  }
+
+  .nav-home:hover,
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    background: var(--hover);
+    color: var(--text);
+  }
+</style>

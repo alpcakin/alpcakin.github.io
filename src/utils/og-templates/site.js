@@ -1,85 +1,81 @@
 import satori from "satori";
 import { SITE } from "@/config";
 import loadGoogleFonts from "../loadGoogleFont";
-import { role as ROLE, status, tagline as TAGLINE } from "@/data/profile";
-import { OG, frameText, terminalFrame } from "./frame";
+import {
+  role as ROLE,
+  status as STATUS,
+  tagline as TAGLINE,
+} from "@/data/profile";
+import { OG, cardFrame, dataUri, el } from "./frame";
 
 export default async () => {
-  const hostname = new URL(SITE.website).hostname.replace(/^www\./, "");
-  const frame = {
-    prompt: "whoami",
-    paneTitle: "whoami",
-    mode: "NORMAL",
-    path: `~/  ${hostname}`,
-    right: status,
-  };
+  const photo = dataUri("src/assets/images/alp-cakin.jpeg", "image/jpeg");
 
   return satori(
-    terminalFrame({
-      ...frame,
-      body: [
+    cardFrame([
+      el("div", { display: "flex", alignItems: "center" }, [
         {
-          type: "div",
+          type: "img",
           props: {
-            style: { display: "flex", alignItems: "flex-end" },
-            children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontSize: 104,
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    letterSpacing: "-4px",
-                    color: OG.strong,
-                  },
-                  children: SITE.author,
-                },
-              },
-              {
-                type: "div",
-                props: {
-                  style: {
-                    width: 52,
-                    height: 92,
-                    marginLeft: 10,
-                    marginBottom: 4,
-                    backgroundColor: OG.accent,
-                  },
-                },
-              },
-            ],
-          },
-        },
-        {
-          type: "div",
-          props: {
-            style: { marginTop: 28, fontSize: 32, color: OG.accent },
-            children: ROLE,
-          },
-        },
-        {
-          type: "div",
-          props: {
+            src: photo,
+            width: 104,
+            height: 104,
             style: {
-              marginTop: 24,
-              maxWidth: 940,
-              fontSize: 30,
-              lineHeight: 1.45,
-              color: OG.foreground,
+              borderRadius: 52,
+              objectFit: "cover",
+              border: `1px solid ${OG.line}`,
             },
-            children: TAGLINE,
           },
         },
-      ],
-    }),
+        el(
+          "div",
+          { display: "flex", flexDirection: "column", marginLeft: 32 },
+          [
+            el(
+              "div",
+              {
+                fontSize: 60,
+                fontWeight: 600,
+                lineHeight: 1.1,
+                letterSpacing: "-1.5px",
+              },
+              SITE.author
+            ),
+            el("div", { marginTop: 10, fontSize: 28, color: OG.muted }, ROLE),
+          ]
+        ),
+      ]),
+      el(
+        "div",
+        { marginTop: 44, fontSize: 30, lineHeight: 1.45, color: OG.text },
+        TAGLINE
+      ),
+      el(
+        "div",
+        {
+          display: "flex",
+          alignItems: "center",
+          marginTop: "auto",
+          fontSize: 22,
+          color: OG.muted,
+        },
+        [
+          el("div", {
+            width: 12,
+            height: 12,
+            marginRight: 14,
+            borderRadius: 6,
+            backgroundColor: OG.live,
+          }),
+          el("div", {}, STATUS),
+        ]
+      ),
+    ]),
     {
       width: OG.width,
       height: OG.height,
       embedFont: true,
-      fonts: await loadGoogleFonts(
-        frameText(frame) + SITE.author + ROLE + TAGLINE
-      ),
+      fonts: await loadGoogleFonts(SITE.author + ROLE + TAGLINE + STATUS),
     }
   );
 };

@@ -1,145 +1,78 @@
 /**
- * Shared terminal frame for Open Graph images (satori element trees).
- * Mirrors the site: a prompt line, one focused pane with its title on the
- * border, and a vim-style status line.
+ * Shared frame for Open Graph images (satori element trees). Mirrors the
+ * site: the hex-lattice ground (a pre-rendered PNG, src/assets/og/ground.png)
+ * with one card centred on it.
  */
+import fs from "node:fs";
+import path from "node:path";
 
 export const OG = {
   width: 1200,
   height: 630,
-  background: "#0a0e0b",
-  foreground: "#d2e3d5",
-  strong: "#ecf6ee",
-  soft: "#b9ccbc",
-  muted: "#7f9684",
-  border: "#26352a",
-  statusBg: "#121a14",
-  accent: "#7ee787",
-  font: "IBM Plex Mono",
+  ground: "#090b0f",
+  card: "#111214",
+  text: "#ededef",
+  muted: "#a1a3a9",
+  faint: "#83868d",
+  line: "rgba(255,255,255,0.08)",
+  live: "#30d158",
+  font: "Geist",
 };
 
-const el = (type, style, children) => ({ type, props: { style, children } });
+export const el = (type, style, children) => ({
+  type,
+  props: { style, children },
+});
 
-/**
- * @param {object} o
- * @param {string} [o.cwd]      working directory in the prompt (default `~`)
- * @param {string} o.prompt      text after `$ ` above the pane
- * @param {string} o.paneTitle   label on the pane's top border
- * @param {object[]} o.body      satori children inside the pane
- * @param {string} o.mode        status line mode, e.g. NORMAL
- * @param {string} o.path        status line path
- * @param {string} o.right       status line right-hand text
- */
-export function terminalFrame({
-  cwd = "~",
-  prompt,
-  paneTitle,
-  body,
-  mode,
-  path,
-  right,
-}) {
+/** A file from the repo as a data URI (OG images render at build time). */
+export function dataUri(relativePath, mime) {
+  const file = path.join(process.cwd(), relativePath);
+  return `data:${mime};base64,${fs.readFileSync(file).toString("base64")}`;
+}
+
+let ground;
+
+/** @param {object[]} children  satori children inside the card */
+export function cardFrame(children) {
+  ground ??= dataUri("src/assets/og/ground.png", "image/png");
   return el(
     "div",
     {
+      position: "relative",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
       width: "100%",
       height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      backgroundColor: OG.background,
-      color: OG.foreground,
+      backgroundColor: OG.ground,
+      color: OG.text,
       fontFamily: OG.font,
     },
     [
-      // Prompt line
-      el(
-        "div",
-        {
-          display: "flex",
-          padding: "40px 56px 0",
-          fontSize: 26,
-          color: OG.muted,
+      {
+        type: "img",
+        props: {
+          src: ground,
+          width: OG.width,
+          height: OG.height,
+          style: { position: "absolute", top: 0, left: 0 },
         },
-        [
-          el("span", { color: OG.accent }, "alp@pécs"),
-          el("span", {}, `:${cwd}$ ${prompt}`),
-        ]
-      ),
-      // Pane
+      },
       el(
         "div",
         {
-          position: "relative",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          flexGrow: 1,
-          margin: "36px 56px 40px",
-          padding: "40px 48px",
-          border: `2px solid ${OG.accent}`,
+          width: 880,
+          height: 430,
+          padding: "56px 64px",
+          backgroundColor: OG.card,
+          border: `1px solid ${OG.line}`,
+          borderRadius: 28,
+          boxShadow: "0 40px 120px rgba(0,0,0,0.55)",
         },
-        [
-          el(
-            "div",
-            {
-              position: "absolute",
-              top: -18,
-              left: 24,
-              display: "flex",
-              padding: "0 12px",
-              backgroundColor: OG.background,
-              color: OG.accent,
-              fontSize: 24,
-              fontWeight: 700,
-            },
-            paneTitle
-          ),
-          ...body,
-        ]
-      ),
-      // Status line
-      el(
-        "div",
-        {
-          display: "flex",
-          alignItems: "center",
-          height: 56,
-          backgroundColor: OG.statusBg,
-          borderTop: `2px solid ${OG.border}`,
-          fontSize: 22,
-        },
-        [
-          el(
-            "div",
-            {
-              display: "flex",
-              alignItems: "center",
-              height: "100%",
-              padding: "0 22px",
-              backgroundColor: OG.accent,
-              color: OG.background,
-              fontWeight: 700,
-            },
-            mode
-          ),
-          el("div", { display: "flex", padding: "0 22px", flexGrow: 1 }, path),
-          el(
-            "div",
-            { display: "flex", padding: "0 22px", color: OG.muted },
-            right
-          ),
-        ]
+        children
       ),
     ]
   );
 }
-
-/** Every string a frame renders, for font subsetting. */
-export const frameText = ({
-  cwd = "~",
-  prompt,
-  paneTitle,
-  mode,
-  path,
-  right,
-}) => `alp@pécs:${cwd}$ ${prompt}${paneTitle}${mode}${path}${right}`;
