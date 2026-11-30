@@ -74,12 +74,12 @@ export const projects: Project[] = [
         {
           image: insightsHome,
           caption: "portfolio at a glance",
-          alt: "Financial Insights home screen with portfolio value, profit and loss, holdings and a watchlist",
+          alt: "Financial Insights home screen with the portfolio value and its last 30 days, today's change, holdings and a watchlist",
         },
         {
           image: insightsNews,
           caption: "news, analyzed",
-          alt: "News feed where each story shows its sentiment, importance, affected assets and the model that analyzed it",
+          alt: "News feed where each story shows its sentiment, importance, its impact on the user's holdings and the model that analyzed it",
         },
         {
           image: insightsAnalysis,
