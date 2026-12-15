@@ -1,5 +1,5 @@
 <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="14" fill="#111214"/>
-  <polygon points="32.00,13.00 48.45,22.50 48.45,41.50 32.00,51.00 15.55,41.50 15.55,22.50" fill="none" stroke="#78c6ff" stroke-width="3.5" stroke-linejoin="round"/>
-  <polygon points="32.00,24.00 38.93,28.00 38.93,36.00 32.00,40.00 25.07,36.00 25.07,28.00" fill="#78c6ff"/>
+  <rect width="64" height="64" rx="14" fill="#f6d244"/>
+  <polygon points="32.00,13.00 48.45,22.50 48.45,41.50 32.00,51.00 15.55,41.50 15.55,22.50" fill="none" stroke="#1c1a14" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="32.00,24.00 38.93,28.00 38.93,36.00 32.00,40.00 25.07,36.00 25.07,28.00" fill="#1c1a14"/>
 </svg>

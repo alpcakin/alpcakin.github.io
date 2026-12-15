@@ -23,7 +23,7 @@ export default async () => {
             style: {
               borderRadius: 52,
               objectFit: "cover",
-              border: `1px solid ${OG.line}`,
+              border: `6px solid ${OG.sunSoft}`,
             },
           },
         },

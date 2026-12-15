@@ -3,11 +3,12 @@
  * HiveBackground.astro). One instance for the whole visit: the canvas is
  * `transition:persist`ed, so ClientRouter navigations don't restart it.
  *
- *   - lattice:  pointy-top hexes (22px cells) drawn once, slightly blurred,
- *               into an offscreen cache and blitted very faintly every frame
- *   - cursor:   a soft circle of brighter lattice sits exactly under the
- *               pointer (no lag, no trail); the card's rim (`[data-rim]`)
- *               brightens nearest the pointer
+ *   - lattice:  pointy-top amber hexes (22px cells) drawn once, slightly
+ *               blurred, into an offscreen cache and blitted faintly every
+ *               frame onto the pale-yellow ground
+ *   - cursor:   a soft circle of stronger lattice and warm haze sits exactly
+ *               under the pointer (no lag, no trail); the card's rim
+ *               (`[data-rim]`) turns golden nearest the pointer
  *   - glints:   random cells and vertices outside the card glow and fade on
  *               their own, so touch screens (no hover) still see it breathe
  *   - ripple:   a press on the background sends a ring of lit cells outwards
@@ -32,17 +33,23 @@ type Ripple = { x: number; y: number; t: number };
 const CELL_W = 22; // cell width (flat side to flat side)
 const SIDE = CELL_W / Math.sqrt(3);
 const ROW_H = 1.5 * SIDE;
-const BASE_ALPHA = 0.032; // resting lattice: barely there
-const SOFTEN = "blur(0.6px)"; // lattice lines are soft, not crisp
+const BASE_ALPHA = 0.3; // resting lattice: a quiet amber pattern
+const SOFTEN = "blur(0.5px)"; // lattice lines are soft, not crisp
 const RADIUS = 150; // cursor light
-const SPOT_ALPHA = 0.3; // lattice inside the cursor light
-const GLOW_ALPHA = 0.022; // blue haze around the cursor
-const CELL_FILL = 0.07; // lit cells (ripples, glints)
-const CELL_STROKE = 0.32;
+const SPOT_ALPHA = 0.55; // lattice inside the cursor light (drawn over it)
+const GLOW_ALPHA = 0.2; // warm haze around the cursor
+const CELL_FILL = 0.34; // lit cells (ripples, glints)
+const CELL_STROKE = 0.5;
 const RIPPLE_WIDTH = 12;
 const GLINT_RADIUS = 7;
 const CELL_INSET = 1.2; // lit cells sit just inside the lattice lines
-const LINE = "rgb(196,222,255)";
+// Colours (r,g,b) — on the pale-yellow ground, light reads as warmer and
+// more saturated rather than brighter.
+const LINE = "rgb(184,142,28)"; // lattice lines
+const HAZE = "255,214,72"; // cursor haze
+const CELL = "246,204,58"; // lit cell fill
+const CELL_EDGE = "190,142,18"; // lit cell outline
+const GLINT = "236,180,24"; // vertex glints
 const MAX_PIXELS = 6_000_000; // backing-store budget per canvas
 
 class Hive {
@@ -321,11 +328,8 @@ class Hive {
         p.y,
         RADIUS * 1.6
       );
-      glow.addColorStop(
-        0,
-        `rgba(80,190,255,${(GLOW_ALPHA * p.amt).toFixed(3)})`
-      );
-      glow.addColorStop(1, "rgba(80,190,255,0)");
+      glow.addColorStop(0, `rgba(${HAZE},${(GLOW_ALPHA * p.amt).toFixed(3)})`);
+      glow.addColorStop(1, `rgba(${HAZE},0)`);
       ctx.fillStyle = glow;
       ctx.fillRect(
         p.x - RADIUS * 1.6,
@@ -371,9 +375,9 @@ class Hive {
       }
       ctx.beginPath();
       hexPath(ctx, c.cx, c.cy, SIDE - CELL_INSET);
-      ctx.fillStyle = `rgba(80,190,255,${(CELL_FILL * c.life).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${CELL},${(CELL_FILL * c.life).toFixed(3)})`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(160,220,255,${(CELL_STROKE * c.life).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${CELL_EDGE},${(CELL_STROKE * c.life).toFixed(3)})`;
       ctx.stroke();
     });
 
@@ -394,9 +398,9 @@ class Hive {
           s.gy,
           GLINT_RADIUS
         );
-        g.addColorStop(0, `rgba(230,245,255,${a.toFixed(3)})`);
-        g.addColorStop(0.25, `rgba(140,210,255,${(a * 0.45).toFixed(3)})`);
-        g.addColorStop(1, "rgba(80,190,255,0)");
+        g.addColorStop(0, `rgba(${GLINT},${a.toFixed(3)})`);
+        g.addColorStop(0.3, `rgba(${GLINT},${(a * 0.4).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${GLINT},0)`);
         ctx.fillStyle = g;
         ctx.fillRect(
           s.gx - GLINT_RADIUS,
@@ -407,9 +411,9 @@ class Hive {
       } else {
         ctx.beginPath();
         hexPath(ctx, s.cx, s.cy, SIDE - CELL_INSET);
-        ctx.fillStyle = `rgba(80,190,255,${(CELL_FILL * a).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${CELL},${(CELL_FILL * a).toFixed(3)})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(160,220,255,${(CELL_STROKE * a).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${CELL_EDGE},${(CELL_STROKE * a).toFixed(3)})`;
         ctx.stroke();
       }
     }

@@ -1,6 +1,6 @@
 ---
-/** One project (a tab panel in ProjectTabs): preview well, title + meta, two
- *  sentences, a few tools. */
+/** One project in ProjectGrid: preview well, title + meta, two sentences,
+ *  a few tools and its links. */
 import ProjectMedia from "@/components/work/ProjectMedia.astro";
 import type { Project } from "@/data/projects";
 
@@ -14,11 +14,11 @@ const { project, eager = false } = Astro.props;
 
 <article class="project">
   {project.media && <ProjectMedia media={project.media} eager={eager} />}
-  <div class="project-head">
-    <h3 class="project-title">
-      {project.title}
-      <span class="project-meta">{project.meta}</span>
-    </h3>
+  <div class="project-text">
+    <h3 class="project-title">{project.title}</h3>
+    <p class="project-meta mono">{project.meta}</p>
+    <p class="project-desc">{project.description}</p>
+    <p class="project-tags">{project.tags.join(" · ")}</p>
     {
       project.links.length > 0 && (
         <ul class="project-links">
@@ -26,7 +26,7 @@ const { project, eager = false } = Astro.props;
             <li>
               <a
                 href={link.href}
-                class="lnk"
+                class="project-link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -38,57 +38,69 @@ const { project, eager = false } = Astro.props;
       )
     }
   </div>
-  <p class="project-desc">{project.description}</p>
-  <p class="project-tags mono faint">{project.tags.join(" · ")}</p>
 </article>
 
 <style>
-  .project-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 16px;
-    margin-top: 20px;
+  .project-text {
+    margin-top: 18px;
   }
 
-  .project:not(:has(.media)) .project-head {
+  .project:not(:has(.media)) .project-text {
     margin-top: 0;
   }
 
   .project-title {
     margin: 0;
-    font-size: 17px;
+    font-size: 20px;
+    line-height: 1.35;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   .project-meta {
-    margin-left: 8px;
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: 0;
+    margin: 2px 0 0;
+    color: var(--faint);
+  }
+
+  .project-desc {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--muted);
+  }
+
+  .project-tags {
+    margin: 12px 0 0;
+    font-size: 13.5px;
     color: var(--faint);
   }
 
   .project-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 0;
+    gap: 4px 20px;
+    margin: 12px 0 0;
     padding: 0;
     list-style: none;
-    font-size: 13.5px;
+    font-size: 14.5px;
   }
 
-  .project-desc {
-    margin: 8px 0 0;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--muted);
+  /* Marker-yellow underline that thickens on hover. */
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-thickness 0.2s ease;
   }
 
-  .project-tags {
-    margin: 12px 0 0;
+  .project-link:hover {
+    text-decoration-color: var(--sun-strong);
+    text-decoration-thickness: 4px;
   }
 </style>

@@ -1,0 +1,99 @@
+---
+/**
+ * The homepage projects: a two-column grid of equal cards (one column on
+ * phones). With an odd number of projects the last card spans the row and
+ * puts its preview beside its text, so its preview stays the same size as
+ * the others and the grid has no gap. `/#work-<slug>` scrolls to a project
+ * and marks its preview briefly.
+ */
+import ProjectCard from "@/components/work/ProjectCard.astro";
+import type { Project } from "@/data/projects";
+
+type Props = {
+  projects: Project[];
+};
+
+const { projects } = Astro.props;
+---
+
+<ul class="grid">
+  {
+    projects.map((project, i) => (
+      <li id={`work-${project.slug}`} class="cell">
+        <ProjectCard project={project} eager={i < 2} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cell {
+    min-width: 0;
+    scroll-margin-top: 32px;
+  }
+
+  /* The odd one out spans the row: preview in the first column, text in the
+     second, both on the same tracks as the cards above. */
+  .cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .cell:last-child:nth-child(odd) :global(.project) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    align-items: center;
+  }
+
+  .cell:last-child:nth-child(odd) :global(.project-text) {
+    margin-top: 0;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    .cell:last-child:nth-child(odd) :global(.project) {
+      display: block;
+    }
+
+    .cell:last-child:nth-child(odd) :global(.project-text) {
+      margin-top: 18px;
+    }
+  }
+
+  /* Arriving from a `/#work-<slug>` link: the preview gets a yellow ring
+     that fades. */
+  .cell:target :global(.media) {
+    animation: target-ring 2.4s ease-out;
+  }
+
+  @keyframes target-ring {
+    from,
+    40% {
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 0 0 5px var(--sun);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cell:target :global(.media) {
+      animation: none;
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 0 0 4px var(--sun);
+    }
+  }
+</style>

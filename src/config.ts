@@ -2,7 +2,7 @@ export const SITE = {
   website: "https://www.alpcakin.com/",
   author: "Alp Çakın",
   profile: "https://github.com/alpcakin",
-  desc: "Software engineer in Pécs, Hungary, building software end to end — backend services, mobile apps and command-line tools like odesh, BayerPOS and lore. Learning systems programming in Rust. Also writes about economics and technology.",
+  desc: "Software engineer in Pécs, Hungary, building software end to end — backend services, mobile apps and command-line tools like Contra, odesh and lore. Learning systems programming in Rust. Also writes about economics and technology.",
   title: "alpcakin",
   ogImage: "",
   lightAndDarkMode: false,

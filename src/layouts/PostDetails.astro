@@ -144,8 +144,18 @@ const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : null;
 </Layout>
 
 <style>
+  /* The article reads in one centred column, --measure wide, inside the
+     wider card. */
+  .post-head,
+  .post-body,
+  .post-foot {
+    box-sizing: content-box;
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
   .post-head {
-    padding: 36px var(--pad) 0;
+    padding: 40px var(--pad) 0;
   }
 
   .post-meta {
@@ -155,7 +165,7 @@ const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : null;
 
   .post-title {
     margin: 10px 0 0;
-    font-size: clamp(26px, 5vw, 32px);
+    font-size: clamp(28px, 5vw, 38px);
     line-height: 1.2;
     font-weight: 600;
     letter-spacing: -0.025em;
@@ -197,15 +207,17 @@ const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : null;
   }
 
   .post-body {
-    margin: 32px var(--pad) 0;
-    padding-top: 32px;
-    border-top: 1px solid var(--line);
+    margin-top: 36px;
+    padding: 36px var(--pad) 0;
+    background: linear-gradient(var(--line), var(--line)) var(--pad) 0 /
+      calc(100% - 2 * var(--pad)) 1px no-repeat;
   }
 
   .post-foot {
-    margin: 40px var(--pad) 0;
-    padding: 24px 0 44px;
-    border-top: 1px solid var(--line);
+    margin-top: 44px;
+    padding: 24px var(--pad) 48px;
+    background: linear-gradient(var(--line), var(--line)) var(--pad) 0 /
+      calc(100% - 2 * var(--pad)) 1px no-repeat;
   }
 
   /* ── Newer / older ── */

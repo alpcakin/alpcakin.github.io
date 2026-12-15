@@ -10,8 +10,9 @@ import insightsProfile from "@/assets/images/fin-insights/04-profile.png";
 import { ODESH_APP_STORE } from "@/data/profile";
 
 /*
- * Projects shown in the homepage "Projects" tabs, in tab order (the first
- * one is open when the page loads).
+ * Projects shown on the homepage, in order: a two-column grid of equal cards
+ * (ProjectGrid.astro), read left to right, top to bottom. With an odd count
+ * the last one spans the row, its preview beside its text.
  *
  * Keep each one short: a line of context, two sentences, three or four tools.
  * The preview (`media`) does the showing; it is optional and picks how the
@@ -60,6 +61,30 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "contra",
+    title: "Contra",
+    meta: "AI research tool · live",
+    description:
+      "Give it a paper, an article or a podcast transcript: Contra finds the claims, reads up to 160 related arXiv papers in one 2.5-million-token request and shows the quotes that contradict, limit or support each claim. Every quote is checked against its paper, and it all runs in the browser with your own key.",
+    tags: ["SubQ Savant", "OpenAlex", "arXiv", "JavaScript"],
+    links: [
+      { label: "contra.alpcakin.com", href: "https://contra.alpcakin.com" },
+      { label: "GitHub", href: "https://github.com/alpcakin/contra" },
+    ],
+    media: {
+      type: "video",
+      sources: [
+        { src: "/media/contra/demo.webm", type: "video/webm" },
+        { src: "/media/contra/demo.mp4", type: "video/mp4" },
+      ],
+      poster: "/media/contra/poster.webp",
+      width: 1200,
+      height: 720,
+      label:
+        "Contra demo: a podcast transcript goes in, eight claims are found, 159 papers are downloaded and read in one request, the quotes are checked, and the results show the papers that contradict each claim with their quotes.",
+    },
+  },
   {
     slug: "financial-insights",
     title: "Financial Insights",

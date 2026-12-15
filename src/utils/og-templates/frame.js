@@ -1,7 +1,8 @@
 /**
  * Shared frame for Open Graph images (satori element trees). Mirrors the
- * site: the hex-lattice ground (a pre-rendered PNG, src/assets/og/ground.png)
- * with one card centred on it.
+ * site: the pale-yellow hex-lattice ground (a pre-rendered PNG,
+ * src/assets/og/ground.png, from scripts/render-og-ground.mjs) with one
+ * white card centred on it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -9,13 +10,15 @@ import path from "node:path";
 export const OG = {
   width: 1200,
   height: 630,
-  ground: "#090b0f",
-  card: "#111214",
-  text: "#ededef",
-  muted: "#a1a3a9",
-  faint: "#83868d",
-  line: "rgba(255,255,255,0.08)",
-  live: "#30d158",
+  ground: "#f6f0dc",
+  card: "#ffffff",
+  text: "#1c1a14",
+  muted: "#57524a",
+  faint: "#6b6556",
+  line: "#ebe0bd",
+  sun: "#f6d244",
+  sunSoft: "#fcf2cf",
+  live: "#2f9e55",
   font: "Geist",
 };
 
@@ -69,7 +72,7 @@ export function cardFrame(children) {
           backgroundColor: OG.card,
           border: `1px solid ${OG.line}`,
           borderRadius: 28,
-          boxShadow: "0 40px 120px rgba(0,0,0,0.55)",
+          boxShadow: "0 30px 80px rgba(120,92,20,0.2)",
         },
         children
       ),

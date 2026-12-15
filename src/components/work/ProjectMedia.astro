@@ -103,7 +103,7 @@ const shots =
                 src={shot.image}
                 alt={shot.alt}
                 widths={[180, 270, 360]}
-                sizes="(max-width: 640px) 22vw, 140px"
+                sizes="(max-width: 760px) 20vw, 100px"
                 loading={eager ? "eager" : "lazy"}
                 class="shot-img"
               />
@@ -126,6 +126,12 @@ const shots =
     box-shadow: 0 0 0 1px var(--line);
   }
 
+  /* Phone screenshots sit on a soft marker-yellow well. */
+  .media[data-media="gallery"] {
+    background: var(--sun-soft);
+    box-shadow: none;
+  }
+
   .media-video {
     display: block;
     width: 100%;
@@ -141,9 +147,9 @@ const shots =
     place-items: center;
     width: 32px;
     height: 32px;
-    border: 1px solid rgb(255 255 255 / 0.14);
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: rgb(17 18 20 / 0.72);
+    background: rgb(255 255 255 / 0.85);
     backdrop-filter: blur(8px);
     color: var(--text);
     opacity: 0;
@@ -165,7 +171,7 @@ const shots =
   }
 
   .media-toggle:hover {
-    background: rgb(40 42 46 / 0.9);
+    background: #fff;
   }
 
   .media-toggle .icon-play,
@@ -199,10 +205,10 @@ const shots =
   .shot-link {
     display: block;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 12px;
     box-shadow:
-      0 0 0 1px var(--line),
-      0 12px 30px rgb(0 0 0 / 0.3);
+      0 0 0 1px rgb(120 92 20 / 0.12),
+      0 12px 26px -12px rgb(110 84 10 / 0.45);
     cursor: zoom-in;
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }

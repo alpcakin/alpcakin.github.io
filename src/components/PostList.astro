@@ -74,8 +74,9 @@ const rows = posts.map(post => ({
 
   .post-link:hover .post-title {
     text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
   }
 
   .post-title {
@@ -91,9 +92,21 @@ const rows = posts.map(post => ({
   }
 
   /* Compact rows bleed into the section padding so the hover fill lines up
-     with the text edge. */
+     with the text edge; hairlines between them. */
   .posts--compact {
     margin: 0 -12px;
+  }
+
+  .posts--compact .post + .post {
+    border-top: 1px solid var(--line);
+  }
+
+  .posts--compact .post-link {
+    padding: 14px 12px;
+  }
+
+  .posts--compact .post-title {
+    font-size: 16px;
   }
 
   /* Full: date column, then title and description. */

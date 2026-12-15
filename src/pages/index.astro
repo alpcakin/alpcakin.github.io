@@ -4,16 +4,10 @@ import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Icon from "@/components/Icon.astro";
 import PostList from "@/components/PostList.astro";
-import ProjectTabs from "@/components/work/ProjectTabs.astro";
+import ProjectGrid from "@/components/work/ProjectGrid.astro";
 import portrait from "@/assets/images/alp-cakin.jpeg";
 import { projects } from "@/data/projects";
-import {
-  ODESH_APP_STORE,
-  education,
-  experience,
-  role,
-  status,
-} from "@/data/profile";
+import { education, experience, role, status } from "@/data/profile";
 import { EMAIL, SOCIALS } from "@/constants";
 import { SITE } from "@/config";
 import getSortedPosts from "@/utils/getSortedPosts";
@@ -22,216 +16,224 @@ const latestPosts = getSortedPosts(await getCollection("blog")).slice(0, 3);
 const social = (name: string) => SOCIALS.find(s => s.name === name)!;
 const github = social("github");
 const linkedin = social("linkedin");
-const contactLinks = ["github", "linkedin", "substack"].map(social);
+const contactLinks = [
+  { ...github, label: "GitHub" },
+  { ...linkedin, label: "LinkedIn" },
+  { ...social("substack"), label: "Substack" },
+];
+
+/* Experience, then the degree, as one timeline. */
+const timeline = [
+  ...experience.map(entry => ({
+    title: entry.org,
+    detail: entry.role,
+    period: entry.period,
+    text: entry.summary,
+  })),
+  {
+    title: education.school,
+    detail: education.degree,
+    period: education.period,
+    text: education.note,
+  },
+];
 ---
 
 <Layout>
   <main id="main-content">
     <!-- Intro -->
     <section class="intro" aria-labelledby="intro-name">
-      <div class="intro-head">
-        <Image
-          src={portrait}
-          alt={SITE.author}
-          width={144}
-          height={144}
-          loading="eager"
-          class="intro-photo"
-        />
-        <div>
-          <h1 id="intro-name" class="intro-name">{SITE.author}</h1>
-          <p class="intro-role">{role}</p>
+      <Image
+        src={portrait}
+        alt={SITE.author}
+        width={224}
+        height={224}
+        loading="eager"
+        class="intro-photo"
+      />
+      <div class="intro-text">
+        <h1 id="intro-name" class="intro-name">{SITE.author}</h1>
+        <p class="intro-role">{role}</p>
+        <p class="intro-lead">
+          I build software end to end — backend services, mobile apps and
+          command-line tools. Final-year Computer Science Engineering student at
+          the University of Pécs, learning systems programming in Rust by
+          writing the core pieces myself.
+        </p>
+        <p class="intro-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          {status}
+        </p>
+        <div class="pills intro-links">
+          <a href={`mailto:${EMAIL}`} class="pill pill--sun">
+            <Icon name="mail" /> Email me
+          </a>
+          <a
+            href={github.href}
+            class="pill"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={github.linkTitle}
+          >
+            <Icon name="github" /> GitHub
+          </a>
+          <a
+            href={linkedin.href}
+            class="pill"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={linkedin.linkTitle}
+          >
+            <Icon name="linkedin" /> LinkedIn
+          </a>
         </div>
       </div>
-      <p class="intro-lead">
-        I build software end to end — backend services, mobile apps and
-        command-line tools. I'm a final-year Computer Science Engineering
-        student at the University of Pécs, and right now I'm learning systems
-        programming in Rust by writing the core pieces myself.
-      </p>
-      <p class="intro-more">
-        My app <a
-          href={ODESH_APP_STORE}
-          class="lnk"
-          target="_blank"
-          rel="noopener noreferrer">odesh</a
-        > is live on the App Store with real users, and this summer I interned at
-        Doğuş Teknoloji, working with Docker, Kubernetes and OpenTelemetry.
-      </p>
-      <p class="intro-status">
-        <span class="status-dot" aria-hidden="true"></span>
-        {status}
-      </p>
-      <div class="pills intro-links">
-        <a
-          href={github.href}
-          class="pill"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={github.linkTitle}
-        >
-          <Icon name="github" /> GitHub
-        </a>
-        <a
-          href={linkedin.href}
-          class="pill"
-          target="_blank"
-          rel="noopener noreferrer"
-          title={linkedin.linkTitle}
-        >
-          <Icon name="linkedin" /> LinkedIn
-        </a>
-        <a href={`mailto:${EMAIL}`} class="pill">
-          <Icon name="mail" /> Email
-        </a>
-      </div>
     </section>
 
-    <!-- Projects -->
-    <section id="work" class="section" aria-labelledby="work-label">
-      <h2 id="work-label" class="section-label">Projects</h2>
-      <ProjectTabs projects={projects} />
-    </section>
+    <div class="flow">
+      <!-- Projects -->
+      <section id="work" class="step" aria-labelledby="work-title">
+        <div class="step-rail" aria-hidden="true">
+          <span class="step-dot"></span><span class="step-line"></span>
+        </div>
+        <div class="step-body">
+          <h2 id="work-title" class="step-title">What I've been building</h2>
+          <ProjectGrid projects={projects} />
+        </div>
+      </section>
 
-    <!-- Experience -->
-    <section class="section" aria-labelledby="experience-label">
-      <h2 id="experience-label" class="section-label">Experience</h2>
-      <ul class="entries">
-        {
-          experience.map(entry => (
-            <li>
-              <div class="entry-head">
-                <h3 class="entry-title">
-                  {entry.role} <span class="muted">· {entry.org}</span>
-                </h3>
-                <span class="mono faint">{entry.period}</span>
-              </div>
-              <p class="entry-text">{entry.summary}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+      <!-- Experience and education -->
+      <section id="experience" class="step" aria-labelledby="experience-title">
+        <div class="step-rail" aria-hidden="true">
+          <span class="step-dot"></span><span class="step-line"></span>
+        </div>
+        <div class="step-body">
+          <h2 id="experience-title" class="step-title">
+            Where I've worked and studied
+          </h2>
+          <ol class="timeline">
+            {
+              timeline.map(entry => (
+                <li class="entry">
+                  <div class="entry-head">
+                    <h3 class="entry-title">
+                      {entry.title}
+                      <span class="entry-detail">· {entry.detail}</span>
+                    </h3>
+                    <span class="mono faint">{entry.period}</span>
+                  </div>
+                  <p class="entry-text">{entry.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
 
-    <!-- Education -->
-    <section class="section" aria-labelledby="education-label">
-      <h2 id="education-label" class="section-label">Education</h2>
-      <div class="entry-head">
-        <h3 class="entry-title">
-          {education.degree}
-          <span class="muted">· {education.school}</span>
-        </h3>
-        <span class="mono faint">{education.period}</span>
-      </div>
-      <p class="entry-text">{education.note}</p>
-    </section>
+      <!-- Writing -->
+      <section id="writing" class="step" aria-labelledby="writing-title">
+        <div class="step-rail" aria-hidden="true">
+          <span class="step-dot"></span><span class="step-line"></span>
+        </div>
+        <div class="step-body">
+          <h2 id="writing-title" class="step-title">What I write about</h2>
+          <p class="step-lead">Longer pieces on economics and technology.</p>
+          <PostList posts={latestPosts} variant="compact" />
+          <a href="/posts/" class="pill writing-more">
+            All posts <Icon name="arrow-right" />
+          </a>
+        </div>
+      </section>
 
-    <!-- Writing -->
-    <section id="writing" class="section" aria-labelledby="writing-label">
-      <div class="section-head">
-        <h2 id="writing-label" class="section-label">Writing</h2>
-        <span class="section-note faint">Economics and technology</span>
-      </div>
-      <PostList posts={latestPosts} variant="compact" />
-      <a href="/posts/" class="pill writing-more">
-        All posts <Icon name="arrow-right" />
-      </a>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="section" aria-labelledby="contact-label">
-      <h2 id="contact-label" class="section-label">Contact</h2>
-      <p class="contact-text">
-        Open to full-time roles and contract work. Email is the fastest way to
-        reach me.
-      </p>
-      <div class="pills contact-links">
-        <a href={`mailto:${EMAIL}`} class="pill pill--solid">
-          <Icon name="mail" />
-          {EMAIL}
-        </a>
-        {
-          contactLinks.map(link => (
-            <a
-              href={link.href}
-              class="pill"
-              target="_blank"
-              rel="noopener noreferrer"
-              title={link.linkTitle}
-            >
-              {link.name === "github"
-                ? "GitHub"
-                : link.name === "linkedin"
-                  ? "LinkedIn"
-                  : "Substack"}
+      <!-- Contact -->
+      <section id="contact" class="step" aria-labelledby="contact-title">
+        <div class="step-rail" aria-hidden="true">
+          <span class="step-dot"></span><span class="step-line"></span>
+        </div>
+        <div class="step-body">
+          <h2 id="contact-title" class="step-title">Let's work together</h2>
+          <p class="contact-text">
+            Open to full-time roles and contract work. Email is the fastest way
+            to reach me.
+          </p>
+          <div class="pills contact-links">
+            <a href={`mailto:${EMAIL}`} class="pill pill--solid">
+              <Icon name="mail" />
+              {EMAIL}
             </a>
-          ))
-        }
-      </div>
-    </section>
+            {
+              contactLinks.map(link => (
+                <a
+                  href={link.href}
+                  class="pill"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={link.linkTitle}
+                >
+                  {link.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 </Layout>
 
 <style>
   /* ── Intro ── */
   .intro {
-    padding: 48px var(--pad) 44px;
-  }
-
-  .intro-head {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 40px;
+    padding: 64px var(--pad) 72px;
   }
 
   .intro :global(.intro-photo) {
     flex: none;
-    width: 72px;
-    height: 72px;
+    align-self: flex-start;
+    width: 120px;
+    height: 120px;
+    margin-top: 4px;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow:
+      0 0 0 6px var(--sun-soft),
+      0 0 0 7px #f3e3a4;
+  }
+
+  .intro-text {
+    min-width: 0;
   }
 
   .intro-name {
     margin: 0;
-    font-size: 26px;
-    line-height: 1.2;
+    font-size: 42px;
+    line-height: 1.1;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   .intro-role {
-    margin: 4px 0 0;
-    font-size: 15px;
+    margin: 8px 0 0;
+    font-size: 16px;
     color: var(--muted);
-  }
-
-  .intro-lead,
-  .intro-more {
-    font-size: 16.5px;
-    line-height: 1.65;
   }
 
   .intro-lead {
-    margin: 28px 0 0;
-  }
-
-  .intro-more {
-    margin: 14px 0 0;
-    color: var(--muted);
-  }
-
-  .intro-more .lnk {
-    color: var(--text);
+    margin: 22px 0 0;
+    max-width: var(--measure);
+    font-size: 18px;
+    line-height: 1.62;
   }
 
   .intro-status {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
-    margin: 22px 0 0;
-    font-size: 14px;
+    margin: 18px 0 0;
+    font-size: 14.5px;
     color: var(--muted);
   }
 
@@ -239,25 +241,46 @@ const contactLinks = ["github", "linkedin", "substack"].map(social);
     flex: none;
     width: 8px;
     height: 8px;
+    margin-top: 8px; /* centred on the first line when the text wraps */
     border-radius: 50%;
     background: var(--live);
-    box-shadow: 0 0 0 3px rgb(48 209 88 / 0.18);
+    box-shadow: 0 0 0 3px rgb(47 158 85 / 0.16);
   }
 
   .intro-links {
-    margin-top: 20px;
+    margin-top: 24px;
   }
 
-  /* ── Projects ── */
-  #work {
-    padding-bottom: 48px;
+  @media (max-width: 640px) {
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      padding-top: 40px;
+      padding-bottom: 56px;
+    }
+
+    .intro :global(.intro-photo) {
+      width: 88px;
+      height: 88px;
+      margin-top: 0;
+    }
+
+    .intro-name {
+      font-size: 34px;
+    }
+
+    .intro-lead {
+      margin-top: 18px;
+      font-size: 17px;
+    }
   }
 
-  /* ── Experience / education ── */
-  .entries {
+  /* ── Experience and education ── */
+  .timeline {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 26px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -273,53 +296,37 @@ const contactLinks = ["github", "linkedin", "substack"].map(social);
 
   .entry-title {
     margin: 0;
-    font-size: 15.5px;
+    font-size: 16.5px;
     font-weight: 600;
   }
 
-  .entry-title .muted {
+  .entry-detail {
     font-weight: 400;
+    color: var(--muted);
   }
 
   .entry-text {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
+    max-width: var(--measure);
     font-size: 15px;
     line-height: 1.6;
     color: var(--muted);
   }
 
   /* ── Writing ── */
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-
-  .section-head .section-label {
-    margin: 0;
-  }
-
-  .section-note {
-    font-size: 13px;
-  }
-
   .writing-more {
-    margin-top: 20px;
+    margin-top: 24px;
   }
 
   /* ── Contact ── */
-  #contact {
-    padding-bottom: 48px;
-  }
-
   .contact-text {
-    margin: 0;
+    margin: -12px 0 0;
+    max-width: var(--measure);
     font-size: 16.5px;
+    color: var(--muted);
   }
 
   .contact-links {
-    margin-top: 20px;
+    margin-top: 24px;
   }
 </style>

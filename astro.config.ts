@@ -29,7 +29,7 @@ export default defineConfig({
     rehypePlugins: [rehypeFigures],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
-      themes: { light: "min-light", dark: "github-dark-default" },
+      themes: { light: "github-light-default", dark: "github-dark-default" },
       defaultColor: false,
       wrap: false,
       transformers: [
