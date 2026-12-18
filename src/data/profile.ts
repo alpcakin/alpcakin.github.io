@@ -13,7 +13,7 @@ export const place = "Pécs, Hungary";
 export const role = `${jobTitle} · ${place}`;
 
 export const tagline =
-  "I build software end to end — backend services, mobile apps and command-line tools.";
+  "I build software end to end — AI tools, backend services, mobile apps and CLIs.";
 
 /** Shown under the intro with the green status dot. */
 export const status =
