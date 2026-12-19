@@ -37,11 +37,11 @@ export const experience: Position[] = [
       "Docker images, Kubernetes manifests and an OpenTelemetry pipeline for backend services, in Istanbul.",
   },
   {
-    role: "Co-founder",
+    role: "Team project",
     org: "BayerPOS",
     period: "2026",
     summary:
-      "Offline-first POS and inventory software for retail shops. I owned the database layer and an AI-assisted invoice OCR pipeline.",
+      "Offline-first POS and inventory software for retail shops. I built the PostgreSQL database, the web scrapers and an AI invoice OCR pipeline.",
   },
 ];
 

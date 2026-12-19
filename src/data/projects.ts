@@ -62,30 +62,6 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: "contra",
-    title: "Contra",
-    meta: "AI research tool · live",
-    description:
-      "Give it a paper, an article or a podcast transcript: Contra finds the claims, reads up to 160 related arXiv papers in one 2.5-million-token request and shows the quotes that contradict, limit or support each claim. Every quote is checked against its paper, and it all runs in the browser with your own key.",
-    tags: ["SubQ Savant", "OpenAlex", "arXiv", "JavaScript"],
-    links: [
-      { label: "contra.alpcakin.com", href: "https://contra.alpcakin.com" },
-      { label: "GitHub", href: "https://github.com/alpcakin/contra" },
-    ],
-    media: {
-      type: "video",
-      sources: [
-        { src: "/media/contra/demo.webm", type: "video/webm" },
-        { src: "/media/contra/demo.mp4", type: "video/mp4" },
-      ],
-      poster: "/media/contra/poster.webp",
-      width: 1200,
-      height: 720,
-      label:
-        "Contra demo: a podcast transcript goes in, eight claims are found, 159 papers are downloaded and read in one request, the quotes are checked, and the results show the papers that contradict each claim with their quotes.",
-    },
-  },
-  {
     slug: "financial-insights",
     title: "Financial Insights",
     meta: "Bachelor's thesis · 2026 – 2027",
@@ -117,6 +93,30 @@ export const projects: Project[] = [
           alt: "Profile screen choosing between the app's news package and the user's own sources read with their own API keys",
         },
       ],
+    },
+  },
+  {
+    slug: "contra",
+    title: "Contra",
+    meta: "AI research tool · live",
+    description:
+      "Give it a paper, an article or a podcast transcript: Contra finds the claims, reads up to 160 related arXiv papers in one 2.5-million-token request and shows the quotes that contradict, limit or support each claim. Every quote is checked against its paper, and it all runs in the browser with your own key.",
+    tags: ["SubQ Savant", "OpenAlex", "arXiv", "JavaScript"],
+    links: [
+      { label: "contra.alpcakin.com", href: "https://contra.alpcakin.com" },
+      { label: "GitHub", href: "https://github.com/alpcakin/contra" },
+    ],
+    media: {
+      type: "video",
+      sources: [
+        { src: "/media/contra/demo.webm", type: "video/webm" },
+        { src: "/media/contra/demo.mp4", type: "video/mp4" },
+      ],
+      poster: "/media/contra/poster.webp",
+      width: 1200,
+      height: 720,
+      label:
+        "Contra demo: a podcast transcript goes in, eight claims are found, 159 papers are downloaded and read in one request, the quotes are checked, and the results show the papers that contradict each claim with their quotes.",
     },
   },
   {
